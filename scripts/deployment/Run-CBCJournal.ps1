@@ -8,6 +8,28 @@ $serviceAccountFile = Join-Path $baseDirectory "config\firebase-service-account.
 $logDirectory = Join-Path $baseDirectory "logs"
 $nodeExe = "C:\Program Files\nodejs\node.exe"
 
+function Get-BackendLogFile {
+    Join-Path $logDirectory ("backend-{0}.log" -f (Get-Date -Format "yyyy-MM-dd"))
+}
+
+function Write-BackendLogLine {
+    param(
+        [Parameter(ValueFromPipeline = $true)]
+        [AllowNull()]
+        [object] $Line
+    )
+    process {
+        # Native stderr arrives as ErrorRecord; stringify it without writing it
+        # back to the supervisor's error stream.
+        $text = if ($Line -is [System.Management.Automation.ErrorRecord]) {
+            $Line.ToString()
+        } else {
+            [string] $Line
+        }
+        $text | Out-File -LiteralPath (Get-BackendLogFile) -Append -Encoding utf8 -ErrorAction Stop
+    }
+}
+
 function Get-CurrentReleasePath {
     if (-not (Test-Path -LiteralPath $pointerFile -PathType Leaf)) {
         throw "No deployed release is selected. Run cbcjournal-deploy from an elevated terminal."
@@ -46,20 +68,25 @@ Remove-Item Env:FORCE_COLOR -ErrorAction SilentlyContinue
 while ($true) {
     $releasePath = Get-CurrentReleasePath
     $entryPoint = Join-Path $releasePath "src\index.js"
-    $logFile = Join-Path $logDirectory ("backend-{0}.log" -f (Get-Date -Format "yyyy-MM-dd"))
     Set-Location -LiteralPath $releasePath
 
     "[{0}] Starting journal backend release {1}" -f `
         (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), (Split-Path $releasePath -Leaf) |
-        Out-File -LiteralPath $logFile -Append -Encoding utf8
+        Out-File -LiteralPath (Get-BackendLogFile) -Append -Encoding utf8
 
-    & $nodeExe $entryPoint 2>&1 | ForEach-Object {
-        $_ | Out-File -LiteralPath $logFile -Append -Encoding utf8
+    # ErrorActionPreference=Stop is retained for setup checks, but native Node
+    # stderr must be consumed as log data so one error cannot kill the runner.
+    $supervisorErrorActionPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = "Continue"
+        & $nodeExe $entryPoint 2>&1 | Write-BackendLogLine
+        $nodeExitCode = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $supervisorErrorActionPreference
     }
 
-    $nodeExitCode = $LASTEXITCODE
     "[{0}] Journal backend exited with code {1}; restarting in 10 seconds" -f `
         (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $nodeExitCode |
-        Out-File -LiteralPath $logFile -Append -Encoding utf8
+        Out-File -LiteralPath (Get-BackendLogFile) -Append -Encoding utf8
     Start-Sleep -Seconds 10
 }
