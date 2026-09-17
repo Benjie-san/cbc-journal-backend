@@ -1,9 +1,9 @@
 const express = require("express");
-const mongoose = require("mongoose");
 const ReadingPlanDay = require("../models/ReadingPlanDay");
 const ReadingCompletion = require("../models/ReadingCompletion");
 const JournalEntry = require("../models/JournalEntry");
 const jwtAuth = require("../middleware/jwtAuth");
+const { isObjectId, invalid, validateCompletionBody } = require("../validation");
 
 const router = express.Router();
 
@@ -14,10 +14,12 @@ router.get("/:year/:month", async (req, res) => {
     const year = Number(req.params.year);
     const month = req.params.month;
 
-    if (!year || Number.isNaN(year)) {
+    if (!/^\d{1,4}$/.test(req.params.year) || !Number.isInteger(year) || year < 1) {
       return res.status(400).json({ error: "Invalid year" });
     }
-
+    if (typeof month !== "string" || !/^[A-Za-z][A-Za-z -]{0,29}$/.test(month)) {
+      return res.status(400).json({ error: "Invalid month" });
+    }
     const days = await ReadingPlanDay.find({ year, month }).sort({ order: 1 });
     if (!days.length) {
       return res.json([]);
@@ -56,14 +58,11 @@ router.get("/:year/:month", async (req, res) => {
 router.post("/:dayId/complete", async (req, res) => {
   try {
     const { dayId } = req.params;
-    const { journalEntryId } = req.body;
+    const validationError = validateCompletionBody(req.body);
 
-    if (!mongoose.Types.ObjectId.isValid(dayId)) {
-      return res.status(400).json({ error: "Invalid dayId" });
-    }
-    if (!mongoose.Types.ObjectId.isValid(journalEntryId)) {
-      return res.status(400).json({ error: "Invalid journalEntryId" });
-    }
+    if (!isObjectId(dayId)) return invalid(res, "dayId must be a valid MongoDB identifier");
+    if (validationError) return invalid(res, validationError);
+    const { journalEntryId } = req.body;
 
     const day = await ReadingPlanDay.findById(dayId);
     if (!day) {

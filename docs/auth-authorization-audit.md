@@ -26,11 +26,14 @@ journals, versions, and reading completions. This is a privacy/product gap and
 must be designed as an explicit, transactional or retry-safe workflow before a
 broader release.
 
-### Medium: request schemas are mostly implicit
+### Resolved: request schemas were mostly implicit
 
 Most route bodies are accepted directly and rely on Mongoose casting. This can
 produce inconsistent status codes and permits unexpected shapes or values.
-Central request-schema validation should be the next backend behavior change.
+Dependency-free validation now rejects malformed authentication, journal,
+streak, reading-completion, version, year/month, and MongoDB identifier inputs
+with safe `400` responses before resource queries. Mobile sync payload shapes
+remain supported.
 
 ### Low: JWT policy remains intentionally simple
 
@@ -49,10 +52,8 @@ after confirming no external script imports it.
 
 ## Recommended order
 
-1. Add request-schema and identifier validation with consistent safe 400/404
-   responses.
-2. Design and test authenticated account deletion, including partial-failure
+1. Design and test authenticated account deletion, including partial-failure
    recovery.
-3. Document JWT expiry, reauthentication, logout/revocation, and secret
+2. Document JWT expiry, reauthentication, logout/revocation, and secret
    rotation behavior.
-4. Remove the unused Firebase middleware.
+3. Remove the unused Firebase middleware.

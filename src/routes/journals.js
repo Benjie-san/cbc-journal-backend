@@ -3,6 +3,11 @@ const router = express.Router();
 const JournalEntry = require("../models/JournalEntry");
 const JournalVersion = require("../models/JournalVersion");
 const jwtAuth = require("../middleware/jwtAuth");
+const {
+   isObjectId,
+   validateJournalBody,
+   invalid,
+} = require("../validation");
 
 router.use(jwtAuth);
 
@@ -10,6 +15,8 @@ router.use(jwtAuth);
  * CREATE
  */
 router.post("/", async (req, res) => {
+   const validationError = validateJournalBody(req.body);
+   if (validationError) return invalid(res, validationError);
    const clientId = req.body.clientId || null;
    if (clientId) {
       const existing = await JournalEntry.findOne({
@@ -61,6 +68,7 @@ router.get("/trash", async (req, res) => {
  * GET ONE
  */
 router.get("/:id", async (req, res) => {
+   if (!isObjectId(req.params.id)) return invalid(res, "id must be a valid MongoDB identifier");
    const entry = await JournalEntry.findOne({
       _id: req.params.id,
       userId: req.user.userId,
@@ -74,6 +82,7 @@ router.get("/:id", async (req, res) => {
  * GET VERSION HISTORY
  */
 router.get("/:id/versions", async (req, res) => {
+   if (!isObjectId(req.params.id)) return invalid(res, "id must be a valid MongoDB identifier");
    const entry = await JournalEntry.findOne({
       _id: req.params.id,
       userId: req.user.userId,
@@ -92,6 +101,11 @@ router.get("/:id/versions", async (req, res) => {
  * HARD RESTORE VERSION (no new snapshot)
  */
 router.post("/:id/versions/:version/restore", async (req, res) => {
+   if (!isObjectId(req.params.id)) return invalid(res, "id must be a valid MongoDB identifier");
+   if (!/^\d+$/.test(req.params.version) || Number(req.params.version) < 1 ||
+       !Number.isSafeInteger(Number(req.params.version))) {
+      return invalid(res, "version must be a positive integer");
+   }
    const entry = await JournalEntry.findOne({
       _id: req.params.id,
       userId: req.user.userId,
@@ -100,9 +114,6 @@ router.post("/:id/versions/:version/restore", async (req, res) => {
    if (!entry) return res.status(404).json({ error: "Not found" });
 
    const versionNumber = Number(req.params.version);
-   if (!Number.isFinite(versionNumber)) {
-      return res.status(400).json({ error: "Invalid version" });
-   }
 
    const snapshot = await JournalVersion.findOne({
       journalId: entry._id,
@@ -131,13 +142,10 @@ router.post("/:id/versions/:version/restore", async (req, res) => {
 //UPDATE WITH VERSIONING AND CONFLICT DETECTION
 router.put("/:id", async (req, res) => {
    try {
+      if (!isObjectId(req.params.id)) return invalid(res, "id must be a valid MongoDB identifier");
+      const validationError = validateJournalBody(req.body, { requireBaseVersion: true });
+      if (validationError) return invalid(res, validationError);
       const { content, title, scriptureRef, tags, baseVersion } = req.body;
-
-   if (baseVersion === undefined) {
-      return res.status(400).json({
-      error: "baseVersion is required",
-      });
-   }
 
    const journal = await JournalEntry.findOne({
    _id: req.params.id,
@@ -214,6 +222,7 @@ router.put("/:id", async (req, res) => {
  * SOFT DELETE → Move to recycle bin
  */
 router.delete("/:id", async (req, res) => {
+   if (!isObjectId(req.params.id)) return invalid(res, "id must be a valid MongoDB identifier");
    const entry = await JournalEntry.findOneAndUpdate(
       { _id: req.params.id, userId: req.user.userId },
       { deleted: true, deletedAt: new Date() },
@@ -228,6 +237,7 @@ router.delete("/:id", async (req, res) => {
  * RESTORE FROM RECYCLE BIN
  */
 router.post("/:id/restore", async (req, res) => {
+   if (!isObjectId(req.params.id)) return invalid(res, "id must be a valid MongoDB identifier");
    const entry = await JournalEntry.findOneAndUpdate(
       { _id: req.params.id, userId: req.user.userId },
       { deleted: false, deletedAt: null },
@@ -242,6 +252,7 @@ router.post("/:id/restore", async (req, res) => {
  * PERMANENT DELETE
  */
 router.delete("/:id/permanent", async (req, res) => {
+   if (!isObjectId(req.params.id)) return invalid(res, "id must be a valid MongoDB identifier");
    const result = await JournalEntry.findOneAndDelete({
       _id: req.params.id,
       userId: req.user.userId,

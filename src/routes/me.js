@@ -1,6 +1,7 @@
 const express = require("express");
 const jwtAuth = require("../middleware/jwtAuth");
 const User = require("../models/User");
+const { validateStreakBody, invalid } = require("../validation");
 
 const router = express.Router();
 
@@ -31,6 +32,8 @@ router.get("/", async (req, res) => {
 
 router.post("/streak", async (req, res) => {
     try {
+        const validationError = validateStreakBody(req.body);
+        if (validationError) return invalid(res, validationError);
         const user = await User.findById(req.user.userId);
 
         if (!user) {

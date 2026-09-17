@@ -2,17 +2,16 @@ const express = require("express");
 const User = require("../models/User");
 const jwt = require("jsonwebtoken");
 const jwtAuth = require("../middleware/jwtAuth");
+const { validateAuthBody, invalid } = require("../validation");
 
 const router = express.Router();
 const getFirebaseAdmin = () => require("../firebaseAdmin");
 
 router.post("/", async (req, res) => {
     try {
+        const validationError = validateAuthBody(req.body);
+        if (validationError) return invalid(res, validationError);
         const { idToken } = req.body;
-
-        if (!idToken) {
-        return res.status(400).json({ error: "Missing idToken" });
-        }
 
         // 1️⃣ Verify Firebase token
         const decoded = await getFirebaseAdmin().auth().verifyIdToken(idToken, true);
