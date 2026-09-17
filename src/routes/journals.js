@@ -253,12 +253,20 @@ router.post("/:id/restore", async (req, res) => {
  */
 router.delete("/:id/permanent", async (req, res) => {
    if (!isObjectId(req.params.id)) return invalid(res, "id must be a valid MongoDB identifier");
-   const result = await JournalEntry.findOneAndDelete({
+   const entry = await JournalEntry.findOne({
       _id: req.params.id,
       userId: req.user.userId,
    });
 
-   if (!result) return res.status(404).json({ error: "Not found" });
+   if (!entry) return res.status(404).json({ error: "Not found" });
+
+   // Delete owned snapshots first. If the journal delete fails, retrying is
+   // safe because the ownership record still exists.
+   await JournalVersion.deleteMany({ journalId: entry._id });
+   await JournalEntry.deleteOne({
+      _id: entry._id,
+      userId: req.user.userId,
+   });
    res.json({ success: true });
 });
 

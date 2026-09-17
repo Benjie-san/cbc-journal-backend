@@ -19,12 +19,12 @@ MongoDB or Firebase.
 
 ## Findings
 
-### Medium: account deletion is not implemented
+### Resolved with a documented legacy cleanup: account deletion
 
-There is no route that deletes the authenticated account and its associated
-journals, versions, and reading completions. This is a privacy/product gap and
-must be designed as an explicit, transactional or retry-safe workflow before a
-broader release.
+The authenticated account-deletion route now removes current journals,
+versions, reading completions, Firebase identity, and MongoDB user in a
+retry-safe order. See [account-deletion.md](./account-deletion.md). Historical
+orphan version snapshots require a separately approved production cleanup.
 
 ### Resolved: request schemas were mostly implicit
 
@@ -52,8 +52,7 @@ after confirming no external script imports it.
 
 ## Recommended order
 
-1. Design and test authenticated account deletion, including partial-failure
-   recovery.
+1. Review and explicitly approve the historical orphan-version cleanup.
 2. Document JWT expiry, reauthentication, logout/revocation, and secret
    rotation behavior.
 3. Remove the unused Firebase middleware.

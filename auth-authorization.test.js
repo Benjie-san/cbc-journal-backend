@@ -89,17 +89,12 @@ test("journal item operations always include the authenticated user id", async (
 
   const findOneFilters = [];
   const findOneAndUpdateFilters = [];
-  const findOneAndDeleteFilters = [];
   t.mock.method(JournalEntry, "findOne", async (filter) => {
     findOneFilters.push(filter);
     return null;
   });
   t.mock.method(JournalEntry, "findOneAndUpdate", async (filter) => {
     findOneAndUpdateFilters.push(filter);
-    return null;
-  });
-  t.mock.method(JournalEntry, "findOneAndDelete", async (filter) => {
-    findOneAndDeleteFilters.push(filter);
     return null;
   });
 
@@ -127,13 +122,11 @@ test("journal item operations always include the authenticated user id", async (
     }
   });
 
-  assert.equal(findOneFilters.length, 3);
+  assert.equal(findOneFilters.length, 4);
   assert.equal(findOneAndUpdateFilters.length, 2);
-  assert.equal(findOneAndDeleteFilters.length, 1);
   for (const filter of [
     ...findOneFilters,
     ...findOneAndUpdateFilters,
-    ...findOneAndDeleteFilters,
   ]) {
     assert.equal(filter.userId, USER_A);
     assert.equal(filter._id, JOURNAL_ID);

@@ -3,6 +3,7 @@ const User = require("../models/User");
 const jwt = require("jsonwebtoken");
 const jwtAuth = require("../middleware/jwtAuth");
 const { validateAuthBody, invalid } = require("../validation");
+const accountDeletion = require("../services/accountDeletion");
 
 const router = express.Router();
 const getFirebaseAdmin = () => require("../firebaseAdmin");
@@ -82,6 +83,19 @@ router.post("/revoke", jwtAuth, async (req, res) => {
     } catch (err) {
         console.error("Revoke error:", err.message);
         return res.status(500).json({ error: "Failed to revoke sessions" });
+    }
+});
+
+router.post("/delete", jwtAuth, async (req, res) => {
+    try {
+        await accountDeletion.deleteAccount({
+            userId: req.user.userId,
+        });
+        return res.json({ success: true });
+    } catch (err) {
+        const kind = err?.code || err?.name || "Error";
+        console.error("Account deletion failed:", kind);
+        return res.status(500).json({ error: "Failed to delete account" });
     }
 });
 
