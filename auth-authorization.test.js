@@ -191,3 +191,85 @@ test("profile and streak routes derive identity only from the token", async (t) 
   assert.equal(user.currentStreak, 4);
   assert.equal(user.longestStreak, 7);
 });
+
+test("POST /auth/revoke revokes Firebase refresh tokens and invalidates the old backend token", async (t) => {
+  const user = {
+    _id: USER_A,
+    firebaseUid: "firebase-user-a",
+    tokenVersion: 0,
+    save: async () => {},
+  };
+  let firebaseUid;
+  let saveCalls = 0;
+  user.save = async () => {
+    saveCalls += 1;
+  };
+  t.mock.method(User, "findById", async () => user);
+  const firebaseAdminPath = require.resolve("./src/firebaseAdmin");
+  const previousFirebaseAdminModule = require.cache[firebaseAdminPath];
+  require.cache[firebaseAdminPath] = {
+    exports: {
+      auth: () => ({
+        revokeRefreshTokens: async (uid) => {
+          firebaseUid = uid;
+        },
+      }),
+    },
+  };
+  t.after(() => {
+    if (previousFirebaseAdminModule) {
+      require.cache[firebaseAdminPath] = previousFirebaseAdminModule;
+    } else {
+      delete require.cache[firebaseAdminPath];
+    }
+  });
+
+  const oldToken = backendToken();
+  const app = appWithTestSecret();
+  await withServer(app, async (baseUrl) => {
+    const revokeResponse = await fetch(`${baseUrl}/auth/revoke`, {
+      method: "POST",
+      headers: authorizedHeaders(oldToken),
+    });
+    assert.equal(revokeResponse.status, 200);
+    assert.deepEqual(await revokeResponse.json(), { success: true });
+
+    const oldTokenResponse = await fetch(`${baseUrl}/me`, {
+      headers: authorizedHeaders(oldToken),
+    });
+    assert.equal(oldTokenResponse.status, 401);
+    assert.deepEqual(await oldTokenResponse.json(), { error: "Session revoked" });
+  });
+
+  assert.equal(firebaseUid, user.firebaseUid);
+  assert.equal(user.tokenVersion, 1);
+  assert.equal(saveCalls, 1);
+});
+
+test("backend tokens signed with a previous JWT secret are rejected after rotation", async (t) => {
+  t.mock.method(User, "findById", async () => ({ _id: USER_A, tokenVersion: 0 }));
+  const oldSecret = "old-test-only-secret-that-is-long-enough-for-hmac";
+  const activeSecret = "new-test-only-secret-that-is-long-enough-for-hmac";
+  const oldToken = jwt.sign(
+    { userId: USER_A, role: "user", tokenVersion: 0 },
+    oldSecret,
+    { expiresIn: "5m" }
+  );
+  const previousSecret = process.env.JWT_SECRET;
+  process.env.JWT_SECRET = activeSecret;
+  try {
+    const app = createApp({
+      config: testConfig,
+      env: { JWT_SECRET: activeSecret },
+    });
+    await withServer(app, async (baseUrl) => {
+      const response = await fetch(`${baseUrl}/me`, {
+        headers: authorizedHeaders(oldToken),
+      });
+      assert.equal(response.status, 401);
+      assert.deepEqual(await response.json(), { error: "Invalid or expired token" });
+    });
+  } finally {
+    process.env.JWT_SECRET = previousSecret;
+  }
+});

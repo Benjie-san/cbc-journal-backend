@@ -4,6 +4,9 @@ Last updated: 2026-09-17
 
 This guide recreates the working CBC Journal deployment on a Windows PC. It covers local MongoDB, the Node/Express backend, the permanent Cloudflare Tunnel, automatic startup, validation, and recovery.
 
+For backend JWT expiry, client storage, logout/revocation, and secret rotation
+with rollback implications, see [session-lifecycle.md](./session-lifecycle.md).
+
 The deployed request path is:
 
 ```text
