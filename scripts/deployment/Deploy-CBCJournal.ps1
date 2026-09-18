@@ -15,6 +15,7 @@ $archivePath = $null
 $stagingPath = $null
 $previousRelease = $null
 $pointerChanged = $false
+$taskStopped = $false
 
 function Invoke-CheckedCommand {
     param([string]$FilePath, [string[]]$ArgumentList)
@@ -36,11 +37,19 @@ function Assert-ReleaseChildPath {
 function Set-ReleasePointer {
     param([string]$ReleaseName)
     $temporaryPointer = Join-Path $baseDirectory ("current-release.{0}.tmp" -f [Guid]::NewGuid().ToString("N"))
-    [IO.File]::WriteAllText($temporaryPointer, "$ReleaseName`r`n", [Text.UTF8Encoding]::new($false))
-    if (Test-Path -LiteralPath $pointerFile) {
-        [IO.File]::Replace($temporaryPointer, $pointerFile, $null)
-    } else {
-        Move-Item -LiteralPath $temporaryPointer -Destination $pointerFile
+    try {
+        [IO.File]::WriteAllText($temporaryPointer, "$ReleaseName`r`n", [Text.UTF8Encoding]::new($false))
+        # File.Replace is not reliable on all Windows/volume combinations.
+        # The task is stopped by the caller, so a verified overwrite is safe.
+        Copy-Item -LiteralPath $temporaryPointer -Destination $pointerFile -Force
+        $selectedRelease = (Get-Content -LiteralPath $pointerFile -Raw).Trim()
+        if ($selectedRelease -ne $ReleaseName) {
+            throw "Release pointer verification failed."
+        }
+    } finally {
+        if (Test-Path -LiteralPath $temporaryPointer -PathType Leaf) {
+            Remove-Item -LiteralPath $temporaryPointer -Force -ErrorAction SilentlyContinue
+        }
     }
 }
 
@@ -62,6 +71,9 @@ function Stop-BackendTask {
     $task = Get-ScheduledTask -TaskName $taskName -ErrorAction Stop
     if ($task.State -eq "Running") {
         Stop-ScheduledTask -TaskName $taskName
+        # Set this immediately after requesting the stop so a later failure
+        # (including pointer activation) still starts the prior release.
+        $script:taskStopped = $true
         for ($attempt = 1; $attempt -le 20; $attempt++) {
             if ((Get-ScheduledTask -TaskName $taskName).State -ne "Running") { return }
             Start-Sleep -Milliseconds 500
@@ -135,9 +147,13 @@ try {
         $previousRelease = (Get-Content -LiteralPath $pointerFile -Raw).Trim()
     }
     Stop-BackendTask
+    # The task may already have been Ready rather than Running. From this
+    # point forward, any pre-activation failure must start the prior release.
+    $taskStopped = $true
     Set-ReleasePointer $releaseName
     $pointerChanged = $true
     Start-ScheduledTask -TaskName $taskName
+    $taskStopped = $false
 
     if (-not (Wait-ForEndpoint "http://127.0.0.1:4000/health")) {
         throw "The new release failed its local health check."
@@ -159,15 +175,27 @@ try {
     if ($pointerChanged) {
         Write-Warning "Deployment failed after activation; restoring the previous release pointer."
         try {
-            Stop-BackendTask
+            if (-not $taskStopped) {
+                Stop-BackendTask
+            }
             if ($previousRelease) {
                 Set-ReleasePointer $previousRelease
                 Start-ScheduledTask -TaskName $taskName
+                $taskStopped = $false
             } elseif (Test-Path -LiteralPath $pointerFile) {
                 Remove-Item -LiteralPath $pointerFile -Force
+                # A first deployment has no prior release to restart.
             }
         } catch {
             Write-Warning "Automatic rollback also failed; inspect the scheduled task and release pointer."
+        }
+    } elseif ($taskStopped) {
+        Write-Warning "Deployment failed before pointer activation; restarting the unchanged previous release."
+        try {
+            Start-ScheduledTask -TaskName $taskName
+            $taskStopped = $false
+        } catch {
+            Write-Warning "Unable to restart the previous release after deployment failure."
         }
     }
     throw $deploymentError
