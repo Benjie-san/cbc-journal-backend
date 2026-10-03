@@ -18,27 +18,53 @@ router.post("/", async (req, res) => {
    const validationError = validateJournalBody(req.body);
    if (validationError) return invalid(res, validationError);
    const clientId = req.body.clientId || null;
-   if (clientId) {
-      const existing = await JournalEntry.findOne({
+   try {
+      if (clientId) {
+         const existing = await JournalEntry.findOne({
+            userId: req.user.userId,
+            clientId,
+         });
+         if (existing) return res.json(existing);
+      }
+
+      const entry = await JournalEntry.create({
          userId: req.user.userId,
+         title: req.body.title,
+         scriptureRef: req.body.scriptureRef,
+         content: req.body.content,
+         tags: req.body.tags || [],
          clientId,
       });
-      if (existing) {
-         return res.json(existing);
+
+      return res.json(entry);
+   } catch (err) {
+      if (clientId && isExpectedClientIdDuplicate(err, req.user.userId, clientId)) {
+         try {
+            const winner = await JournalEntry.findOne({
+               userId: req.user.userId,
+               clientId,
+            });
+            if (winner) return res.json(winner);
+         } catch (_lookupError) {
+            // A failed retry lookup must not turn into a false success.
+         }
       }
+      return res.status(500).json({ error: "Failed to create journal" });
    }
-
-   const entry = await JournalEntry.create({
-      userId: req.user.userId,
-      title: req.body.title,
-      scriptureRef: req.body.scriptureRef,
-      content: req.body.content,
-      tags: req.body.tags || [],
-      clientId,
-   });
-
-   res.json(entry);
 });
+
+function isExpectedClientIdDuplicate(err, userId, clientId) {
+   const pattern = err?.keyPattern;
+   const value = err?.keyValue;
+   if (err?.code !== 11000 || !pattern || !value) return false;
+
+   const fields = Object.keys(pattern).sort();
+   return fields.length === 2 &&
+      fields[0] === "clientId" && fields[1] === "userId" &&
+      pattern.clientId === 1 && pattern.userId === 1 &&
+      typeof value.clientId === "string" && value.clientId === clientId &&
+      String(value.userId) === String(userId);
+}
 
 /**
  * GET ALL (ACTIVE)
