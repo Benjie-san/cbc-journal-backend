@@ -98,48 +98,138 @@ router.get("/:id/versions", async (req, res) => {
 });
 
 /**
- * HARD RESTORE VERSION (no new snapshot)
+ * RESTORE A HISTORICAL VERSION AS A NEW REVISION
  */
 router.post("/:id/versions/:version/restore", async (req, res) => {
-   if (!isObjectId(req.params.id)) return invalid(res, "id must be a valid MongoDB identifier");
-   if (!/^\d+$/.test(req.params.version) || Number(req.params.version) < 1 ||
-       !Number.isSafeInteger(Number(req.params.version))) {
-      return invalid(res, "version must be a positive integer");
+   try {
+      if (!isObjectId(req.params.id)) return invalid(res, "id must be a valid MongoDB identifier");
+      if (!/^\d+$/.test(req.params.version) || Number(req.params.version) < 1 ||
+          !Number.isSafeInteger(Number(req.params.version))) {
+         return invalid(res, "version must be a positive integer");
+      }
+      const entry = await JournalEntry.findOne({
+         _id: req.params.id,
+         userId: req.user.userId,
+      });
+      if (!entry) return res.status(404).json({ error: "Not found" });
+
+      const versionNumber = Number(req.params.version);
+      const snapshot = await JournalVersion.findOne({
+         journalId: entry._id,
+         version: versionNumber,
+      });
+      if (!snapshot) return res.status(404).json({ error: "Version not found" });
+
+      const latestVersion = await JournalVersion.findOne({
+         journalId: entry._id,
+      })
+         .sort({ version: -1 })
+         .select({ version: 1 })
+         .lean();
+      const nextVersion = nextJournalVersion(entry.version, latestVersion?.version);
+      await saveJournalSnapshot(entry);
+
+      const restoredEntry = await JournalEntry.findOneAndUpdate(
+         {
+            _id: entry._id,
+            userId: req.user.userId,
+            version: entry.version,
+            deleted: Boolean(entry.deleted),
+         },
+         {
+            $set: {
+               title: snapshot.snapshot?.title ?? "",
+               scriptureRef: snapshot.snapshot?.scriptureRef ?? "",
+               content: snapshot.snapshot?.content ?? {
+                  question: "",
+                  observation: "",
+                  application: "",
+                  prayer: "",
+               },
+               tags: snapshot.snapshot?.tags ?? [],
+               version: nextVersion,
+            },
+         },
+         { new: true, runValidators: true }
+      );
+      if (!restoredEntry) {
+         return await sendLatestConflictOrNotFound(res, {
+            _id: entry._id,
+            userId: req.user.userId,
+         });
+      }
+      return res.json(restoredEntry);
+   } catch (_err) {
+      return res.status(500).json({ error: "Failed to restore journal version" });
    }
-   const entry = await JournalEntry.findOne({
-      _id: req.params.id,
-      userId: req.user.userId,
-   });
-
-   if (!entry) return res.status(404).json({ error: "Not found" });
-
-   const versionNumber = Number(req.params.version);
-
-   const snapshot = await JournalVersion.findOne({
-      journalId: entry._id,
-      version: versionNumber,
-   });
-
-   if (!snapshot) return res.status(404).json({ error: "Version not found" });
-
-   entry.title = snapshot.snapshot?.title ?? "";
-   entry.scriptureRef = snapshot.snapshot?.scriptureRef ?? "";
-   entry.content = snapshot.snapshot?.content ?? {
-      question: "",
-      observation: "",
-      application: "",
-      prayer: "",
-   };
-   entry.tags = snapshot.snapshot?.tags ?? [];
-   entry.version = versionNumber;
-
-   await entry.save();
-
-   res.json(entry);
 });
 
+function snapshotData(entry) {
+   return {
+      title: entry.title,
+      scriptureRef: entry.scriptureRef,
+      content: entry.content,
+      tags: entry.tags,
+   };
+}
 
-//UPDATE WITH VERSIONING AND CONFLICT DETECTION
+function isExpectedSnapshotDuplicate(err, journalId, version) {
+   return err?.code === 11000 &&
+      err.keyPattern?.journalId === 1 &&
+      err.keyPattern?.version === 1 &&
+      err.keyValue?.version === version &&
+      String(err.keyValue?.journalId) === String(journalId);
+}
+
+async function saveJournalSnapshot(entry) {
+   try {
+      await JournalVersion.updateOne(
+         { journalId: entry._id, version: entry.version },
+         {
+            $setOnInsert: {
+               journalId: entry._id,
+               version: entry.version,
+               snapshot: snapshotData(entry),
+            },
+         },
+         { upsert: true }
+      );
+   } catch (err) {
+      if (!isExpectedSnapshotDuplicate(err, entry._id, entry.version)) throw err;
+   }
+}
+
+function nextJournalVersion(currentVersion, historyVersion) {
+   const current = Number(currentVersion ?? 1);
+   const latest = Number(historyVersion ?? current);
+   const next = Math.max(current, latest) + 1;
+   if (!Number.isSafeInteger(next)) throw new Error("Journal version exhausted");
+   return next;
+}
+
+function conflictBody(entry) {
+   return {
+      error: "VERSION_CONFLICT",
+      serverVersion: entry.version,
+      serverEntry: {
+         title: entry.title,
+         scriptureRef: entry.scriptureRef,
+         content: entry.content,
+         tags: entry.tags,
+         updatedAt: entry.updatedAt,
+         createdAt: entry.createdAt,
+      },
+   };
+}
+
+async function sendLatestConflictOrNotFound(res, filter) {
+   const latest = await JournalEntry.findOne(filter);
+   if (!latest) return res.status(404).json({ error: "Journal not found" });
+   return res.status(409).json(conflictBody(latest));
+}
+
+
+// UPDATE WITH VERSIONING AND CONFLICT DETECTION
 router.put("/:id", async (req, res) => {
    try {
       if (!isObjectId(req.params.id)) return invalid(res, "id must be a valid MongoDB identifier");
@@ -147,74 +237,57 @@ router.put("/:id", async (req, res) => {
       if (validationError) return invalid(res, validationError);
       const { content, title, scriptureRef, tags, baseVersion } = req.body;
 
-   const journal = await JournalEntry.findOne({
-   _id: req.params.id,
-   userId: req.user.userId,
-   deleted: false,
-   });
-
-   if (!journal) {
-   return res.status(404).json({ error: "Journal not found" });
-   }
-
-   // 🔴 VERSION CONFLICT CHECK
-   if (journal.version !== baseVersion) {
-      return res.status(409).json({
-         error: "VERSION_CONFLICT",
-         serverVersion: journal.version,
-         serverEntry: {
-            title: journal.title,
-            scriptureRef: journal.scriptureRef,
-            content: journal.content,
-            tags: journal.tags,
-            updatedAt: journal.updatedAt,
-            createdAt: journal.createdAt,
-         },
+      const journal = await JournalEntry.findOne({
+         _id: req.params.id,
+         userId: req.user.userId,
+         deleted: false,
       });
-   }
+      if (!journal) return res.status(404).json({ error: "Journal not found" });
 
-   // Save snapshot BEFORE modifying
-   await JournalVersion.updateOne(
-      { journalId: journal._id, version: journal.version },
-      {
-         $setOnInsert: {
-            journalId: journal._id,
+      // Reject stale clients before creating a snapshot.
+      if (journal.version !== baseVersion) {
+         return res.status(409).json(conflictBody(journal));
+      }
+
+      await saveJournalSnapshot(journal);
+      const latestVersion = await JournalVersion.findOne({
+         journalId: journal._id,
+      })
+         .sort({ version: -1 })
+         .select({ version: 1 })
+         .lean();
+      const nextVersion = nextJournalVersion(
+         journal.version,
+         latestVersion?.version ?? journal.version
+      );
+      const updated = await JournalEntry.findOneAndUpdate(
+         {
+            _id: journal._id,
+            userId: req.user.userId,
             version: journal.version,
-            snapshot: {
-               title: journal.title,
-               scriptureRef: journal.scriptureRef,
-               content: journal.content,
-               tags: journal.tags,
+            deleted: false,
+         },
+         {
+            $set: {
+               title: title ?? journal.title,
+               scriptureRef: scriptureRef ?? journal.scriptureRef,
+               content: content ?? journal.content,
+               tags: tags !== undefined ? tags : journal.tags,
+               version: nextVersion,
             },
          },
-      },
-      { upsert: true }
-   );
-
-   const latestVersion = await JournalVersion.findOne({
-      journalId: journal._id,
-   })
-      .sort({ version: -1 })
-      .select({ version: 1 })
-      .lean();
-
-   const maxVersion = latestVersion?.version ?? journal.version;
-
-   // Apply update
-   journal.title = title ?? journal.title;
-   journal.scriptureRef = scriptureRef ?? journal.scriptureRef;
-   journal.content = content ?? journal.content;
-   if (tags !== undefined) {
-      journal.tags = tags;
-   }
-   journal.version = Math.max(journal.version, maxVersion) + 1;
-
-   await journal.save();
-
-   res.json(journal);
-   } catch (err) {
-      console.error("Update journal error:", err.message);
-      res.status(500).json({ error: "Failed to update journal" });
+         { new: true, runValidators: true }
+      );
+      if (!updated) {
+         return await sendLatestConflictOrNotFound(res, {
+            _id: journal._id,
+            userId: req.user.userId,
+            deleted: false,
+         });
+      }
+      return res.json(updated);
+   } catch (_err) {
+      return res.status(500).json({ error: "Failed to update journal" });
    }
 });
 
