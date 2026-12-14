@@ -3,6 +3,7 @@ const router = express.Router();
 const JournalEntry = require("../models/JournalEntry");
 const JournalVersion = require("../models/JournalVersion");
 const jwtAuth = require("../middleware/jwtAuth");
+const { activityDayInManila } = require("../activityDay");
 const {
    isObjectId,
    validateJournalBody,
@@ -27,8 +28,12 @@ router.post("/", async (req, res) => {
          if (existing) return res.json(existing);
       }
 
+      const createdAt = new Date();
+
       const entry = await JournalEntry.create({
          userId: req.user.userId,
+         createdAt,
+         activityDay: req.body.activityDay || activityDayInManila(createdAt),
          title: req.body.title,
          scriptureRef: req.body.scriptureRef,
          content: req.body.content,
@@ -261,6 +266,9 @@ router.put("/:id", async (req, res) => {
       if (!isObjectId(req.params.id)) return invalid(res, "id must be a valid MongoDB identifier");
       const validationError = validateJournalBody(req.body, { requireBaseVersion: true });
       if (validationError) return invalid(res, validationError);
+      if (Object.prototype.hasOwnProperty.call(req.body, "activityDay")) {
+         return invalid(res, "activityDay is immutable");
+      }
       const { content, title, scriptureRef, tags, baseVersion } = req.body;
 
       const journal = await JournalEntry.findOne({

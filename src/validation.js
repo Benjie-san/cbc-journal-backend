@@ -57,6 +57,10 @@ function validateJournalBody(body, { requireBaseVersion = false } = {}) {
     }
   }
 
+  if (body.activityDay !== undefined && !isDateKey(body.activityDay)) {
+    return "activityDay must be a YYYY-MM-DD date";
+  }
+
   if (body.tags !== undefined &&
       (!Array.isArray(body.tags) || body.tags.some((tag) => typeof tag !== "string"))) {
     return "tags must be an array of strings";

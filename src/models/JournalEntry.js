@@ -18,6 +18,11 @@ const journalEntrySchema = new mongoose.Schema(
             type: String,
         },
 
+        activityDay: {
+            type: String,
+            immutable: true,
+        },
+
         content: {
             question: { type: String, default: "" },
             observation: { type: String, default: "" },
