@@ -93,6 +93,7 @@ test("journal item operations always include the authenticated user id", async (
     findOneFilters.push(filter);
     return null;
   });
+  t.mock.method(JournalEntry, "find", async () => []);
   t.mock.method(JournalEntry, "findOneAndUpdate", async (filter) => {
     findOneAndUpdateFilters.push(filter);
     return null;
@@ -163,15 +164,13 @@ test("profile and streak routes derive identity only from the token", async (t) 
     _id: USER_A,
     tokenVersion: 0,
     role: "user",
-    currentStreak: 0,
     longestStreak: 0,
-    lastJournalDate: null,
-    save: async () => {},
   };
   t.mock.method(User, "findById", async (userId) => {
     lookedUpUserIds.push(String(userId));
     return user;
   });
+  t.mock.method(JournalEntry, "find", async () => []);
 
   const app = appWithTestSecret();
   await withServer(app, async (baseUrl) => {
@@ -185,11 +184,16 @@ test("profile and streak routes derive identity only from the token", async (t) 
       }),
     });
     assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), {
+      currentStreak: 0,
+      longestStreak: 0,
+      lastJournalDate: null,
+      streakSource: "journals-v1",
+    });
   });
 
   assert.deepEqual(lookedUpUserIds, [USER_A, USER_A]);
-  assert.equal(user.currentStreak, 4);
-  assert.equal(user.longestStreak, 7);
+  assert.equal(user.longestStreak, 0);
 });
 
 test("POST /auth/revoke revokes Firebase refresh tokens and invalidates the old backend token", async (t) => {

@@ -175,6 +175,7 @@ test("a database failure stops deletion while the ownership record still exists"
 
 test("permanent journal deletion removes owned version snapshots first", async (t) => {
   t.mock.method(User, "findById", async () => ({ _id: USER_ID, tokenVersion: 0 }));
+  t.mock.method(JournalEntry, "find", async () => []);
   const events = [];
   t.mock.method(JournalEntry, "findOne", async (filter) => {
     assert.deepEqual(filter, { _id: JOURNAL_A, userId: USER_ID });

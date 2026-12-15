@@ -136,6 +136,8 @@ test("request bodies reject wrong types while accepting the mobile journal shape
   t.mock.method(User, "findById", async () => ({ _id: USER_ID, tokenVersion: 0 }));
   let created;
   t.mock.method(JournalEntry, "findOne", async () => null);
+  t.mock.method(JournalEntry, "find", async () => []);
+  t.mock.method(User, "updateOne", async () => ({ acknowledged: true }));
   t.mock.method(JournalEntry, "create", async (payload) => {
     created = payload;
     return payload;
@@ -180,15 +182,9 @@ test("request bodies reject wrong types while accepting the mobile journal shape
 });
 
 test("streak accepts omitted optional fields and valid date keys", async (t) => {
-  const user = {
-    _id: USER_ID,
-    tokenVersion: 0,
-    currentStreak: 0,
-    longestStreak: 0,
-    lastJournalDate: null,
-    save: async () => {},
-  };
+  const user = { _id: USER_ID, tokenVersion: 0, longestStreak: 0 };
   t.mock.method(User, "findById", async () => user);
+  t.mock.method(JournalEntry, "find", async () => []);
   const app = appWithUser();
   await withServer(app, async (baseUrl) => {
     const response = await fetch(`${baseUrl}/me/streak`, {
@@ -198,9 +194,10 @@ test("streak accepts omitted optional fields and valid date keys", async (t) => 
     });
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), {
-      currentStreak: 2,
-      longestStreak: 3,
-      lastJournalDate: "2026-09-18",
+      currentStreak: 0,
+      longestStreak: 0,
+      lastJournalDate: null,
+      streakSource: "journals-v1",
     });
   });
 });

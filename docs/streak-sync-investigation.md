@@ -91,3 +91,43 @@ separately rather than expanding this two-line correction with a new framework.
 - The journal API returns all active and deleted entries during sync, and the
   local database upsert preserves `passageRef`; no live database changes were
   made during this investigation.
+
+## Derived-streak implementation (2026-12-15)
+
+The observations above describe the previous implementation. The new local
+release candidate replaces client-counter writes with journal-derived stats:
+
+- A qualifying entry has a nonblank title or journal-body text. Opening an
+  entry, prefilled scripture, tags, and empty placeholder drafts do not qualify.
+- Days use immutable `activityDay`, with a Manila conversion of available
+  `createdAt` as the legacy fallback. `updatedAt` is never activity evidence.
+  Future/invalid days and trashed entries do not count toward current streak.
+- Longest streak remains a historical personal best. Existing stored bests are
+  retained, and new observed peaks use MongoDB `$max`, never client counters.
+- `/me` and compatibility `POST /me/streak` return derived stats marked
+  `streakSource: "journals-v1"`. The POST still validates legacy bodies but
+  ignores their counters. Database failures return safe errors, not false 401s.
+- `GET /journals/sync` returns all owner entries, including trash, plus a streak
+  summary from that same query result. Existing active/trash routes remain.
+- Mobile reconciles missing clean rows only after a validated complete snapshot;
+  pending writes/conflicts are retained. Failed, malformed, or separate legacy
+  pulls never authorize absence cleanup. Streak cache keys are UID-scoped.
+- Editor view/prefill paths are read-only. Actual draft edits still save;
+  per-entry debounce timers prevent one entry from cancelling another's save.
+
+Before destructive journal changes, best-preservation failure stops the change.
+After a successful journal write, failed best maintenance does not turn that
+committed write into a false failure; a later derived read retries maintenance.
+This uses no transactions and does not promise capture of every instantaneous
+peak across overlapping multi-document operations or never-uploaded drafts.
+
+Verification: 79 mobile tests, 67 mocked backend tests, independent real-SQLite
+two-client checks, and Android bundle export passed. Lint has no errors; unrelated
+pre-existing TypeScript diagnostics remain. No production data was changed.
+
+Production activation remains a separate authorized operation using
+[deployment.md](./deployment.md). Deploy the compatible backend before testing
+the full canonical sync flow. Phone and emulator must run the same candidate
+mobile code. Device acceptance is still required: read without editing, leave a
+prefilled passage without writing, make a genuine offline entry, sync both
+devices, and delete/restore while confirming the historical best never decreases.

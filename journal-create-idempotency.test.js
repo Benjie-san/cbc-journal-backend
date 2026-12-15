@@ -57,6 +57,10 @@ function barrier(count) {
 function installModels(t, options = {}) {
   const state = { rows: [], createCalls: 0, findCalls: 0 };
   t.mock.method(User, "findById", async (userId) => ({ _id: userId, tokenVersion: 0 }));
+  t.mock.method(User, "updateOne", async () => ({ acknowledged: true }));
+  t.mock.method(JournalEntry, "find", async (filter) =>
+    state.rows.filter((row) => row.userId === String(filter.userId))
+  );
   t.mock.method(JournalEntry, "findOne", async (filter) => {
     state.findCalls += 1;
     if (options.findErrorAt === state.findCalls) throw new Error("private lookup details");

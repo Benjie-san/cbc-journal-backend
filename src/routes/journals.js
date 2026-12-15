@@ -2,8 +2,10 @@ const express = require("express");
 const router = express.Router();
 const JournalEntry = require("../models/JournalEntry");
 const JournalVersion = require("../models/JournalVersion");
+const User = require("../models/User");
 const jwtAuth = require("../middleware/jwtAuth");
 const { activityDayInManila } = require("../activityDay");
+const { getStreakSummary, summarizeEntries, recordLongestStreak } = require("../streakSummary");
 const {
    isObjectId,
    validateJournalBody,
@@ -11,6 +13,25 @@ const {
 } = require("../validation");
 
 router.use(jwtAuth);
+
+async function preserveBestBeforeMutation(userId) {
+   const user = await User.findById(userId);
+   if (!user) return false;
+   const entries = await JournalEntry.find({ userId });
+   const streak = summarizeEntries(entries, { historicalBest: user.longestStreak ?? 0 });
+   if (streak.longestStreak > 0) await recordLongestStreak(userId, streak.longestStreak);
+   return true;
+}
+
+async function refreshBestAfterMutation(userId) {
+   try {
+      const user = await User.findById(userId);
+      if (user) await getStreakSummary(userId, user);
+   } catch (_error) {
+      // The next derived read retries persistence. Keep operational logs fixed and redacted.
+      console.error("Streak best refresh failed after journal mutation");
+   }
+}
 
 /**
  * CREATE
@@ -40,6 +61,8 @@ router.post("/", async (req, res) => {
          tags: req.body.tags || [],
          clientId,
       });
+
+      await refreshBestAfterMutation(req.user.userId);
 
       return res.json(entry);
    } catch (err) {
@@ -74,6 +97,18 @@ function isExpectedClientIdDuplicate(err, userId, clientId) {
 /**
  * GET ALL (ACTIVE)
  */
+router.get("/sync", async (req, res) => {
+   try {
+      const entries = await JournalEntry.find({ userId: req.user.userId });
+      const user = await User.findById(req.user.userId);
+      if (!user) return res.status(404).json({ error: "User not found" });
+      const streak = await getStreakSummary(req.user.userId, user, entries);
+      return res.json({ entries, streak });
+   } catch (_error) {
+      return res.status(500).json({ error: "Failed to sync journals" });
+   }
+});
+
 router.get("/", async (req, res) => {
    const entries = await JournalEntry.find({
       userId: req.user.userId,
@@ -144,6 +179,10 @@ router.post("/:id/versions/:version/restore", async (req, res) => {
       });
       if (!entry) return res.status(404).json({ error: "Not found" });
 
+      if (!await preserveBestBeforeMutation(req.user.userId)) {
+         return res.status(404).json({ error: "User not found" });
+      }
+
       const versionNumber = Number(req.params.version);
       const snapshot = await JournalVersion.findOne({
          journalId: entry._id,
@@ -189,6 +228,7 @@ router.post("/:id/versions/:version/restore", async (req, res) => {
             userId: req.user.userId,
          });
       }
+      await refreshBestAfterMutation(req.user.userId);
       return res.json(restoredEntry);
    } catch (_err) {
       return res.status(500).json({ error: "Failed to restore journal version" });
@@ -283,6 +323,10 @@ router.put("/:id", async (req, res) => {
          return res.status(409).json(conflictBody(journal));
       }
 
+      if (!await preserveBestBeforeMutation(req.user.userId)) {
+         return res.status(404).json({ error: "User not found" });
+      }
+
       await saveJournalSnapshot(journal);
       const latestVersion = await JournalVersion.findOne({
          journalId: journal._id,
@@ -319,6 +363,7 @@ router.put("/:id", async (req, res) => {
             deleted: false,
          });
       }
+      await refreshBestAfterMutation(req.user.userId);
       return res.json(updated);
    } catch (_err) {
       return res.status(500).json({ error: "Failed to update journal" });
@@ -330,14 +375,21 @@ router.put("/:id", async (req, res) => {
  */
 router.delete("/:id", async (req, res) => {
    if (!isObjectId(req.params.id)) return invalid(res, "id must be a valid MongoDB identifier");
-   const entry = await JournalEntry.findOneAndUpdate(
-      { _id: req.params.id, userId: req.user.userId },
-      { deleted: true, deletedAt: new Date() },
-      { new: true }
-   );
+   try {
+      if (!await preserveBestBeforeMutation(req.user.userId)) {
+         return res.status(404).json({ error: "User not found" });
+      }
+      const entry = await JournalEntry.findOneAndUpdate(
+         { _id: req.params.id, userId: req.user.userId },
+         { deleted: true, deletedAt: new Date() },
+         { new: true }
+      );
 
-   if (!entry) return res.status(404).json({ error: "Not found" });
-      res.json({ success: true });
+      if (!entry) return res.status(404).json({ error: "Not found" });
+      return res.json({ success: true });
+   } catch (_error) {
+      return res.status(500).json({ error: "Failed to delete journal" });
+   }
 });
 
 /**
@@ -345,14 +397,19 @@ router.delete("/:id", async (req, res) => {
  */
 router.post("/:id/restore", async (req, res) => {
    if (!isObjectId(req.params.id)) return invalid(res, "id must be a valid MongoDB identifier");
-   const entry = await JournalEntry.findOneAndUpdate(
-      { _id: req.params.id, userId: req.user.userId },
-      { deleted: false, deletedAt: null },
-      { new: true }
-   );
+   try {
+      const entry = await JournalEntry.findOneAndUpdate(
+         { _id: req.params.id, userId: req.user.userId },
+         { deleted: false, deletedAt: null },
+         { new: true }
+      );
 
-   if (!entry) return res.status(404).json({ error: "Not found" });
-   res.json(entry);
+      if (!entry) return res.status(404).json({ error: "Not found" });
+      await refreshBestAfterMutation(req.user.userId);
+      return res.json(entry);
+   } catch (_error) {
+      return res.status(500).json({ error: "Failed to restore journal" });
+   }
 });
 
 /**
@@ -360,21 +417,28 @@ router.post("/:id/restore", async (req, res) => {
  */
 router.delete("/:id/permanent", async (req, res) => {
    if (!isObjectId(req.params.id)) return invalid(res, "id must be a valid MongoDB identifier");
-   const entry = await JournalEntry.findOne({
-      _id: req.params.id,
-      userId: req.user.userId,
-   });
+   try {
+      const entry = await JournalEntry.findOne({
+         _id: req.params.id,
+         userId: req.user.userId,
+      });
 
-   if (!entry) return res.status(404).json({ error: "Not found" });
+      if (!entry) return res.status(404).json({ error: "Not found" });
+      if (!await preserveBestBeforeMutation(req.user.userId)) {
+         return res.status(404).json({ error: "User not found" });
+      }
 
-   // Delete owned snapshots first. If the journal delete fails, retrying is
-   // safe because the ownership record still exists.
-   await JournalVersion.deleteMany({ journalId: entry._id });
-   await JournalEntry.deleteOne({
-      _id: entry._id,
-      userId: req.user.userId,
-   });
-   res.json({ success: true });
+      // Delete owned snapshots first. If the journal delete fails, retrying is
+      // safe because the ownership record still exists.
+      await JournalVersion.deleteMany({ journalId: entry._id });
+      await JournalEntry.deleteOne({
+         _id: entry._id,
+         userId: req.user.userId,
+      });
+      return res.json({ success: true });
+   } catch (_error) {
+      return res.status(500).json({ error: "Failed to permanently delete journal" });
+   }
 });
 
 module.exports = router;

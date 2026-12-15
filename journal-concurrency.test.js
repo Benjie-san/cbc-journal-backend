@@ -81,6 +81,11 @@ function readBarrier(count) {
 function installModels(t, state, options = {}) {
   let initialReads = 0;
   t.mock.method(User, "findById", async () => ({ _id: OWNER, tokenVersion: 0 }));
+  t.mock.method(User, "updateOne", async () => ({ acknowledged: true }));
+  t.mock.method(JournalEntry, "find", async (filter) => {
+    const entry = state.entry;
+    return entry && String(entry.userId) === String(filter.userId) ? [entry] : [];
+  });
   t.mock.method(JournalEntry, "findOne", async (filter) => {
     const entry = state.entry;
     const matches = entry && String(filter._id) === entry._id &&

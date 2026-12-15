@@ -73,10 +73,12 @@ test("create stores a valid supplied activityDay and derives omitted days from t
   installAuth(t);
   const rows = [];
   t.mock.method(JournalEntry, "findOne", async () => null);
+  t.mock.method(JournalEntry, "find", async () => rows);
   t.mock.method(JournalEntry, "create", async (payload) => {
     rows.push({ _id: "entry-" + rows.length, ...payload });
     return rows.at(-1);
   });
+  t.mock.method(User, "updateOne", async () => ({ acknowledged: true }));
 
   await withServer(async (url) => {
     const supplied = await post(url, { title: "mobile", activityDay: "2026-05-02" });
@@ -123,6 +125,8 @@ test("clientId replay and duplicate recovery keep the canonical day and remain o
     }
     return rows.find((row) => row.userId === String(filter.userId) && row.clientId === filter.clientId) || null;
   });
+  t.mock.method(JournalEntry, "find", async () => rows);
+  t.mock.method(User, "updateOne", async () => ({ acknowledged: true }));
   t.mock.method(JournalEntry, "create", async (payload) => {
     const existing = rows.find((row) => row.userId === String(payload.userId) && row.clientId === payload.clientId);
     if (existing) throw duplicateError(payload.userId, payload.clientId);
@@ -189,6 +193,8 @@ test("updates, historical restore, and recycle-bin restore preserve activityDay"
     if (filter.deleted !== undefined && filter.deleted !== state.entry.deleted) return null;
     return { ...state.entry };
   });
+  t.mock.method(JournalEntry, "find", async () => [{ ...state.entry }]);
+  t.mock.method(User, "updateOne", async () => ({ acknowledged: true }));
   t.mock.method(JournalEntry, "findOneAndUpdate", async (filter, update) => {
     if (state.entry._id !== filter._id || state.entry.userId !== filter.userId) return null;
     Object.assign(state.entry, update.$set || update);
