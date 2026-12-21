@@ -1,6 +1,6 @@
 # CBC Journal Next-Phase Roadmap
 
-Last updated: 2026-09-17
+Last updated: 2026-12-22
 
 The database recovery, self-hosted backend, Cloudflare Tunnel, Google Play closed-testing release, login, and synchronization milestone is complete. The next phase should prioritize data safety and correctness before adding more clients and features.
 
@@ -12,7 +12,70 @@ The database recovery, self-hosted backend, Cloudflare Tunnel, Google Play close
 - Windows restart recovery, Android closed testing, Google sign-in, offline CRUD, synchronization, and the streak-hydration correction have been smoke-tested successfully.
 - The Android package remains `com.anonymous.Journal`; iOS is deferred until CBC has Apple Developer access and Mac-based testing.
 
-The next implementation phase is a read-only backend and security audit. Do not begin broad UI, web, or notification expansion until critical authentication, authorization, data-protection, and recovery findings are understood.
+Backend/security and synchronization work has since been implemented in reviewed
+slices. Source completion, production deployment, and device acceptance are
+separate milestones; the security/privacy release gates below are not waived.
+
+## Current handoff — 2026-12-22
+
+The user has explicitly prioritized **2027 journal data preparation** and deferred
+the full phone/emulator smoke test. Start with the updated
+[next-session prompt](./next-session-prompt.md), not another initial audit.
+
+- Mobile `dev`: `f90c3e7`, including login-triggered sync, local draft/revision
+  protection, activity-day preservation, read-only editor/prefill fixes,
+  UID-scoped streak caching, and per-entry autosave timers.
+- Backend `dev`: `6017703`, including `0bd07ff` activity-day support and
+  journal-derived current streaks, historical-best preservation, and an
+  owner-scoped full journal snapshot endpoint.
+- The user chose **longest streak as a historical personal best**. Opening an
+  entry or a prefilled passage is not activity; a written title/body is.
+- Last implementation verification (2026-12-15): 79 mobile tests, 67 mocked
+  backend tests, six independent checks, and Android bundle export passed.
+  Lint had zero errors/12 existing warnings; 11 unrelated TypeScript diagnostics
+  remained. These are recorded results, not a new test run on 2026-12-22.
+- Earlier login/editor/offline CRUD smoke checks were user-confirmed. Full
+  acceptance of the latest derived-streak candidate is **not** complete and is
+  now explicitly deferred, along with the Windows Update restart test.
+- Read-only Git inspection on 2026-12-22 found mobile `dev` aligned with its
+  tracking ref; backend `dev` was two code commits ahead of its tracking ref.
+  Backend `main` and the selected runtime release still identify `25651a7`.
+  Runtime pointer: `20261206-185359-25651a7fd0bd`. This is not a live health check;
+  fetch/inspect again before a future release.
+- Backend `data/2027 Pages/` contains 19 user-owned, untracked source files
+  (7 `.xlsx`, 11 `.docx`, 1 `.jpg`). They have not been imported or staged.
+  Do not delete, relocate, publish, or ignore them just to make deployment pass.
+
+## Immediate priority: 2027 source inventory and data plan
+
+Inspect the source files and map each to its intended dataset and app screen.
+Do not assume every printed page needs a new app feature or database collection.
+The BRP workbook, calendar, and Sunday layout require special attention, while
+leadership/directory/personal-information material needs a publication/privacy
+decision before any source content is committed or shown in the app.
+
+The current backend has `data/2024.json`, `2025.json`, and `2026.json`, but no
+`2027.json`. `ReadingPlanDay` has a unique `(year, month, date)` key;
+`ReadingCompletion.dayId` references its document ID. Preserve prior years and
+their IDs/completions. The current seed script loads `.env`, connects to MongoDB,
+and writes immediately; without a year argument it processes all year JSONs.
+Do not execute or import that script while inspecting data. Add a testable,
+explicit 2027-only dry-run/import path before proposing an authorized DB write.
+
+Mobile Home and BRP year lists currently stop at 2026. Annual themes/markers,
+About/tutorial copy, year selection/defaults, and offline plan caching also need
+an impact review. Adding server rows alone will not enable 2027 in the app.
+
+The first deliverable is a source-to-screen/collection mapping, ambiguities,
+privacy findings, and a small implementation order. Validate proposed 2027
+calendar coverage (365 dates), month/day ordering, duplicates, Sundays/sermon
+markers, and scripture references against the actual source. Do not guess
+missing content or create fake user journals to populate the new year.
+
+Full product smoke testing remains deferred, not cancelled. Focused extraction,
+import-idempotency, date-boundary, and data-validation tests are still required
+for the 2027 work. Production import and source deployment require separate,
+explicit authorization and a fresh backup/rollback plan.
 
 ## Confirmed product direction
 
@@ -32,10 +95,10 @@ These are release blockers because journal data is sensitive and the backend cur
 1. Completed 2026-09-17: run the controlled Windows restart test. MongoDB, Cloudflared, and the backend recovered automatically; local/public health checks and phone synchronization passed after the expected temporary outage. See [self-hosting-setup.md](./self-hosting-setup.md).
 2. Completed 2026-09-17: verify a fresh backup by restoring it into an isolated temporary database and comparing counts, IDs, canonical BSON digests, and indexes. See [backup-recovery.md](./backup-recovery.md).
 3. Completed 2026-09-17: installed `age` 1.3.1, uploaded a passphrase-encrypted archive and checksum to MEGA, verified the checksum after download, decrypted it, restored it into an isolated database, and matched all collection digests and indexes. The passphrase remains outside MEGA and the host. The OneDrive public-key automation is deferred. See [backup-recovery.md](./backup-recovery.md).
-4. Add external uptime monitoring for `https://api.cbcjournal.cc/` and an alert path.
-5. Confirm Windows sleep, power, automatic update, and recovery behavior. Consider a UPS if the host will operate continuously.
-6. Completed 2026-09-17 for the hydration defect: the observed 16-to-2 change was caused by capturing Zustand state before AsyncStorage hydration completed. The client now re-reads state after hydration, and a real-device smoke test preserved streak 3 across refresh, restart, offline use, reconnection, and synchronization. Multi-device last-write-wins behavior still needs a versioned or server-derived design. See [streak-sync-investigation.md](./streak-sync-investigation.md).
-7. Test sync idempotency, duplicate prevention, deletions/restores, conflicts, interrupted requests, and multiple devices.
+4. External monitoring was configured in Site24x7 for `/ready`; the user received a down alert during an internet outage and confirmed Down/Trouble/Up email selections. Current subscription and live alert delivery were not reverified on 2026-12-22.
+5. Keep Windows sleep/power behavior under review. The ordinary restart recovery drill passed; the Windows Update-specific restart test is on hold at the user's request. Do not treat an always-on PC as proof of update recovery.
+6. The hydration defect passed its earlier device test. The journal-derived multi-device streak design is now implemented on `dev`, with automated coverage; production activation and full device acceptance remain pending. See [streak-sync-investigation.md](./streak-sync-investigation.md).
+7. Automated sync coverage now includes idempotency, duplicate prevention, delayed responses, conflicts, deletions/restores, and snapshot reconciliation. Combined phone/emulator acceptance remains deferred while 2027 data preparation is prioritized.
 
 Exit gate: restart recovery is proven, a backup can be restored, monitoring works, and synchronization no longer changes correct user data.
 
@@ -160,4 +223,7 @@ Before production:
 
 ## Next-session handoff
 
-Start with the prompt in [next-session-prompt.md](./next-session-prompt.md). The first deliverable should be an evidence-based backend/security audit and prioritized remediation plan. Diagnose first; implement only after the findings and scope are clear.
+Start with [next-session-prompt.md](./next-session-prompt.md). Inspect the 2027
+sources and existing import/display paths first, then propose a scoped data plan.
+Do not automatically seed production, deploy the pending streak commits, or
+resume the deferred full smoke test.

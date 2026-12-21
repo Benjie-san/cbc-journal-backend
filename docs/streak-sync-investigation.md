@@ -1,10 +1,25 @@
 # Streak synchronization investigation
 
+## Current status — 2026-12-22
+
+The initial investigation below is historical. The derived-streak candidate is
+implemented in backend `6017703` and mobile `f90c3e7`; its behavior and recorded
+2026-12-15 verification appear at the end of this document. The selected runtime
+release still points to the older `25651a7` checkpoint as inspected on 2026-12-22;
+this documentation update did not check live health or deploy the candidate.
+
+The user has deferred full latest-candidate device acceptance to prioritize
+2027 data preparation. Preserve historical longest streak, immutable activity
+days, and read-only entry views during that work. Annual plan imports must not
+create user journals or rewrite streaks. Continue from
+[the 2027 handoff](./next-session-prompt.md) and
+[the roadmap](./next-phase-roadmap.md), keeping the deferred tests pending.
+
 ## Reproduction evidence
 
-The streak is calculated and persisted by the Expo client, not by the journal
-API. In `journal/src/store/streakStore.ts`, `bootstrapFromServer` currently
-does this:
+Originally, the streak was calculated and persisted by the Expo client, not by
+the journal API. In `journal/src/store/streakStore.ts`, `bootstrapFromServer`
+used this sequence:
 
 ```ts
 const state = get();
@@ -45,7 +60,7 @@ const state = get();
 ```
 
 The stale `const state = get()` was moved below the await. No backend streak
-workaround was added: the API currently stores client-derived stats, and
+workaround was added: at that time the API stored client-derived stats, and
 changing that contract without the app would risk discarding offline entries.
 
 ## Verification
@@ -61,7 +76,7 @@ changing that contract without the app would risk discarding offline entries.
   a streak of 3 through repeated refreshes, a full app close/reopen, offline
   launch, reconnection, synchronization, and another online restart.
 
-## Regression coverage to add in the Expo project
+## Historical regression coverage proposed for the Expo project
 
 - A hydrated local 16-consecutive-day streak survives bootstrap against an
   older server current streak of 2.
@@ -71,13 +86,13 @@ changing that contract without the app would risk discarding offline entries.
 - Merging server entries in either order and repeating the merge is
   idempotent, with no duplicate local rows or streak changes.
 
-The future client test suite should also assert that the corrected bootstrap
-sets `source` to `local` when the local state is newer/better and attempts the
-normal deferred server sync only after backend readiness. The client currently
-has no automated test runner configured, so adding that suite is tracked
-separately rather than expanding this two-line correction with a new framework.
+The proposed client test suite was also intended to assert that the corrected
+bootstrap sets `source` to `local` when the local state is newer/better and attempts the
+normal deferred server sync only after backend readiness. At that time the client
+had no automated test runner. It now has automated regression coverage, and the
+derived-streak contract below supersedes the old client-counter expectations.
 
-## Additional audit observations
+## Historical additional audit observations
 
 - `POST /me/streak` accepts client-derived counters and uses last-write-wins.
   This is not the cause of the 16-to-2 hydration race, but two devices can

@@ -1,10 +1,25 @@
 # CBC Journal Practical Hardening Plan
 
-Last updated: 2026-09-17
+Last updated: 2026-12-22
 
 This plan is intentionally sized for a home-hosted journal service with fewer
 than 100 expected users. The goal is to protect private journal data and keep
 operations recoverable without introducing enterprise infrastructure.
+
+## Current status and priority
+
+The phases below remain the small-service plan, not a claim that every release
+gate is complete. HTTP safeguards, ownership/validation tests, session lifecycle,
+account deletion, atomic journal writes, create-retry idempotency, and sync/draft
+protection have been implemented in bounded slices. The latest activity-day and
+derived-streak changes are on `dev`; deployment and device acceptance are separate.
+See [the roadmap](./next-phase-roadmap.md) for dated checkpoints and verification.
+
+The immediate user priority is **2027 data preparation**. Full phone/emulator
+acceptance and the Windows Update restart test are explicitly deferred. Focused
+tests for new data extraction/import work remain required. Start the next session
+with [the 2027 handoff](./next-session-prompt.md); do not resume deployment or the
+full smoke test automatically.
 
 ## Constraints
 
@@ -18,6 +33,11 @@ operations recoverable without introducing enterprise infrastructure.
 
 ## Phase 0: Restore availability
 
+Historical outcome: backend recovery and an ordinary Windows restart drill
+passed. Site24x7 `/ready` monitoring was configured, with a user-confirmed down
+email during an internet outage. Current live health, subscription limits, and
+recovery-email delivery were not rechecked on 2026-12-22.
+
 1. Diagnose why the backend process and runner stopped while MongoDB and
    Cloudflared remained running.
 2. Restore the backend through the documented task only after its action,
@@ -30,8 +50,9 @@ Do not mix recovery with dependency or database-authentication changes.
 
 ## Phase 1: Small HTTP safety slice
 
-Status: implemented in the worktree; production restart/smoke test remains
-pending.
+Status: implemented and committed. The latest selected production release is
+older than backend `dev`; use the roadmap/deployment records to identify which
+candidate is running rather than treating all source changes as deployed.
 
 - Return JSON for unknown routes and malformed, oversized, and unexpected
   errors without exposing stack traces or filesystem paths.
@@ -50,6 +71,11 @@ public smoke checks pass after an authorized restart.
 
 ## Phase 2: Host and credential boundary
 
+Runtime releases and protected configuration now live outside the OneDrive
+checkout under `C:\ProgramData\CBCJournal`. The backend task still uses `SYSTEM`;
+the least-privilege service identity remains open. Original credential cleanup,
+ACLs, and rotation are not considered verified by this documentation update.
+
 1. Copy the deployed application to a non-OneDrive directory.
 2. Run it as a non-administrator identity instead of executing editable project
    files as `SYSTEM`.
@@ -62,12 +88,23 @@ No secrets-management platform or automated rotation service is required.
 
 ## Phase 3: Focused validation and authorization tests
 
+Status: route validation, ownership checks, session lifecycle, and deletion
+coverage have been added. Tests use mocked external services and do not replace
+the remaining end-to-end device acceptance or a live MongoDB privilege audit.
+
 Add small schemas for authentication exchange, journal create/update, streak
 writes, object IDs, and reading-plan completion. Add integration tests proving
 that one user cannot read or mutate another user's data, including version
 history, deletion, restoration, and reading completion.
 
 ## Phase 4: Data correctness
+
+Status: atomic journal updates/history restores, owner-scoped retry idempotency,
+and journal-derived streaks are implemented. The latest candidate preserves the
+historical longest streak and treats opening/prefilling an entry as read-only.
+Last recorded verification (2026-12-15): 79 mobile tests, 67 mocked backend tests,
+six independent checks, and Android bundle export passed. Full latest-candidate
+device acceptance is deferred; see [the investigation](./streak-sync-investigation.md).
 
 Make journal version checks atomic, handle concurrent duplicate `clientId`
 creates idempotently, and replace last-write-wins streak updates with a
@@ -83,6 +120,12 @@ versioned or server-derived design. Test interruptions and multiple devices.
    appropriate backup identity while retaining localhost-only binding.
 
 ## Phase 6: Privacy release gate
+
+Account deletion and retry-safe cleanup have been implemented; see
+[account-deletion.md](./account-deletion.md) for scope and remaining cleanup.
+Historical orphan cleanup is a separate production operation. Export, public
+policy/retention commitments, ownership, youth review, and store disclosures
+remain release gates.
 
 Before public release, implement account export/deletion across Firebase,
 users, journals, versions, completions, logs, and documented backup retention.

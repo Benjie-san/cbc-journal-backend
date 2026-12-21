@@ -1,6 +1,6 @@
 # Journal Self-Hosting Runbook
 
-Last updated: 2026-09-16
+Last updated: 2026-12-22
 
 This records the migration from MongoDB Atlas and Render to a local Windows-hosted database and API, with Cloudflare Tunnel providing the stable public HTTPS endpoint.
 
@@ -12,6 +12,21 @@ This records the migration from MongoDB Atlas and Render to a local Windows-host
 For a clean installation or rebuild, follow [self-hosting-setup.md](./self-hosting-setup.md). This runbook records the completed migration and current operational state.
 
 The ordered work after this migration is tracked in [next-phase-roadmap.md](./next-phase-roadmap.md).
+
+## Current handoff — 2026-12-22
+
+Production runs an exported release under `C:\ProgramData\CBCJournal`, not the
+editable checkout. Read-only inspection found the selected release pointer
+`20261206-185359-25651a7fd0bd`; backend `dev` contains newer activity-day and
+derived-streak changes at `6017703`. The pointer is not proof of current health.
+Do not start a second checkout server on the production port. Follow
+[deployment.md](./deployment.md) for an explicitly authorized activation.
+
+The immediate task is 2027 data inventory/mapping, with no production import or
+deployment authorized by the documentation handoff. Full phone/emulator smoke
+testing and the Windows Update-specific restart test are deferred. The ordinary
+restart drill below is historical evidence, not an update-restart result.
+Use [next-session-prompt.md](./next-session-prompt.md) to continue.
 
 ## Current architecture
 
@@ -204,7 +219,8 @@ cd C:\Users\zerep\OneDrive\Desktop\PROJECTS\journal
 npx expo start --dev-client --android
 ```
 
-Keep the backend and Metro terminals open during development-client testing.
+Keep Metro open during development-client testing. The production backend runs
+independently through its scheduled task; it does not need a VS Code terminal.
 
 ## Important build lesson
 
@@ -256,12 +272,12 @@ Completed:
 
 Remaining operational checks:
 
-1. Review the 14 app lint warnings and prioritize authentication lifecycle warnings.
+1. Review the remaining app lint/TypeScript baseline. The last implementation check on 2026-12-15 had zero lint errors, 12 existing warnings, and 11 unrelated TypeScript diagnostics; these checks were not rerun for this documentation update.
 2. Ensure Windows does not sleep while the service is expected to be reachable.
-3. Add external uptime monitoring for `https://api.cbcjournal.cc/` and an alert path.
-4. Test sync idempotency, duplicate prevention, deletions/restores, conflicts, interrupted requests, and multiple devices. The multi-device last-write-wins design remains unresolved.
+3. Keep the configured Site24x7 `/ready` monitor and alert path under review. The user confirmed a down email and Down/Trouble/Up email selections; current subscription and live delivery were not reverified on 2026-12-22.
+4. Complete latest-candidate device acceptance for sync idempotency, duplicate prevention, deletions/restores, conflicts, interrupted requests, and multiple devices when the user resumes testing. Automated coverage and the journal-derived streak design are implemented on `dev`; do not mark deferred device tests passed.
 
-The controlled Windows restart and the client streak-hydration correction were completed and verified on 2026-09-17. Multi-device streak-write ordering remains part of later synchronization hardening.
+The controlled Windows restart and the client streak-hydration correction were completed and verified on 2026-09-17. The newer derived-streak candidate replaces client-counter ordering, but still needs production activation and device acceptance. Windows Update-specific restart testing is on hold at the user's request.
 
 ## Cloudflare Tunnel
 
