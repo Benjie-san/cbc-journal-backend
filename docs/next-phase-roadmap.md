@@ -33,7 +33,9 @@ backend implementation `f64cb15` on `dev`. Start with the updated
 | Safe importer | Explicit targets/checksum, default dry run, insert-only apply guards |
 | Backend tests | 87 passed on 2026-12-28, including 20 new offline importer checks |
 | Real MongoDB rehearsal | First: 365 inserts; second: zero changes/365 skips |
-| Production 2027 data | Not imported; zero rows at the rehearsal verification |
+| Fresh backup & restore verify | Passed 2026-12-28 (`journal_restore_verify_20261228_212007`, 2,023 docs, retained) |
+| Production dry run | Passed 2026-12-28 (read-only: 365 inserts, 0 skips/updates/deletes) |
+| Production 2027 data | Not imported; zero rows after dry run (1,096 total) |
 | Mobile 2027 dropdown/themes | Not implemented; Home/BRP still stop at 2026 |
 | Full product / Windows Update tests | Explicitly deferred |
 
@@ -67,14 +69,19 @@ production import and mobile release remain distinct.
 
 ## Immediate priority: production-import readiness
 
-1. Create a fresh production backup and prove an isolated restore using
-   [backup/recovery](./backup-recovery.md); the historical drills are not a
-   fresh 2027 pre-import backup.
-2. Review the exact production dry run, source checksum and current baseline.
-   Expected change is 365 inserts, zero updates/deletions, and 1,461 total
-   reading-plan rows only if the verified baseline remains unchanged.
-3. Obtain separate explicit production-write approval, apply only the
-   reviewed 2027 rows, and verify IDs/references, source fidelity and no-op
+1. Completed 2026-12-28: created fresh production backup
+   `journal-2026-12-28_21-20-07.archive.gz` (`273,933` bytes, checksum verified)
+   and proved an isolated restore into `journal_restore_verify_20261228_212007`
+   (`2,023` docs, zero failures, exact `_id`/canonical BSON/index parity, zero
+   concurrent app activity). Verification DB is retained pending separate
+   cleanup authorization. See [backup/recovery](./backup-recovery.md).
+2. Completed 2026-12-28: reviewed read-only production dry run against
+   `journal.readingplandays` with reviewed source SHA-256. Proposed change:
+   `365` inserts, zero updates/deletions, expected total `1,461` if baseline
+   remains `1,096` with zero 2027 rows. Zero writes occurred.
+3. Obtain separate explicit production-write approval naming `journal`,
+   reconfirm baseline/dry run immediately before writing, apply only the
+   reviewed 2027 rows, and verify IDs/references, source fidelity, and no-op
    rerun behavior. Per-run external manifests support scoped reconciliation;
    no automatic rollback or deletion of pre-existing records is allowed.
 4. Enable the mobile 2027 year/title/monthly markers, hydration/defaults and

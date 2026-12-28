@@ -5,15 +5,49 @@ This project no longer depends on MongoDB Atlas for its primary database. The re
 ## 2027 import preflight - 2026-12-28
 
 The 2027 importer and isolated test import are verified through `f64cb15`;
-production has not been imported. A fresh production backup and isolated
-restore verification for this 2027 write are still pending. The dated recovery
-drills below remain historical evidence, not a newly verified pre-import backup.
+production has not been imported. A fresh production backup, isolated restore
+verification, and read-only production dry run were completed on 2026-12-28.
+Separate explicit operator approval is still required before applying the 2027
+write to `journal`.
 
-Use a separately named restore-verification database, never `journal` or the
-already populated `journal_brp_test_2027` rehearsal database. The latter contains
-synthetic user fixtures and 365 imported 2027 readings plus three historical
-fixtures; it is not a production backup and must not be copied into production.
-Follow [the import sequence](./2027-reading-plan-import.md) for the exact
+Fresh pre-import backup and isolated restore verification:
+
+- Archive: `C:\Users\zerep\MongoBackups\Journal\journal-2026-12-28_21-20-07.archive.gz` (`273,933` bytes)
+- Sidecar: `C:\Users\zerep\MongoBackups\Journal\journal-2026-12-28_21-20-07.archive.gz.sha256`
+- SHA-256 (verified against sidecar and filename): `9BC4666F3EC31F12EDCFEA9C60535643FCFE4A306E39289BAFC6412F8BA1A5DE`
+- Verification database: `journal_restore_verify_20261228_212007` (confirmed absent via `listDatabases` before restore; restored without `--drop`)
+- Restore result: `2023 document(s) restored successfully. 0 document(s) failed to restore.`
+- Snapshot window: `2026-12-28T13:20:07.022Z` (pre-backup) to `2026-12-28T13:20:25.222Z` (post-restore). Zero concurrent app activity occurred during the window.
+
+| Collection | Pre-backup `journal` | Restored verify DB | Post-restore `journal` | `_id` digest match | Canonical BSON digest match | Indexes (count / match) |
+| --- | ---: | ---: | ---: | :---: | :---: | :---: |
+| `journalentries` | 420 | 420 | 420 | Yes | Yes | 7 / Yes |
+| `journalversions` | 486 | 486 | 486 | Yes | Yes | 4 / Yes |
+| `readingcompletions` | 0 | 0 | 0 | Yes | Yes | 4 / Yes |
+| `readingplandays` | 1,096 | 1,096 | 1,096 | Yes | Yes | 7 / Yes |
+| `users` | 21 | 21 | 21 | Yes | Yes | 2 / Yes |
+| **Total** | **2,023** | **2,023** | **2,023** | **Yes** | **Yes** | **24 / Yes** |
+
+Canonical BSON and `_id`-set SHA-256 digests matched exactly across pre-backup
+`journal`, restored `journal_restore_verify_20261228_212007`, and post-restore
+`journal`. `readingplandays` in both databases contains `2024: 366`,
+`2025: 365`, `2026: 365`, and zero 2027 rows (`canonicalBsonSha256`:
+`DF8B24EA8AE7C770718F6AD287B823A410C77BBAEA8AA0234A1DEDD84B6EB234`,
+`idSetSha256`: `E42C3707C1E281A73564B3F3884A0E854FE7C81D6A428C9ABA2088A380318CE3`).
+Normalized index metadata (`name`, `key`, `unique`, `sparse`,
+`partialFilterExpression`, `expireAfterSeconds`, `collation`) matched for all
+five collections. Neither `journal` nor the populated rehearsal database
+`journal_brp_test_2027` was modified (confirmed by matching snapshots).
+
+Retention notice: `journal_restore_verify_20261228_212007` was intentionally
+**retained (not dropped)** pending separately reviewed cleanup authorization.
+Do not reuse it as a future restore target or copy it into production.
+
+The dated recovery drills below remain historical evidence. The populated
+`journal_brp_test_2027` rehearsal database contains synthetic user fixtures and
+365 imported 2027 readings plus three historical fixtures; it is not a
+production backup and must not be copied into production. Follow
+[the import sequence](./2027-reading-plan-import.md) for the exact
 baseline/dry-run/write-approval boundary. The manual encrypted MEGA workflow
 and deferred OneDrive automation remain unchanged.
 
