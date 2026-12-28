@@ -106,9 +106,13 @@ Completed checks and isolated database state (2026-12-28):
   - Optional immutable planDayKey (YYYY-MM-DD) scopes BRP/Home entries to one
     exact reading day (offline-first, preserved across older-backend sync ACKs;
     legacy entries fall back to same year/month + normalized scriptureRef).
-  - Verified 2026-12-28: 89/89 mobile tests, 91/91 backend tests, 939/939
+  - Verified 2026-12-28/29: 90/90 mobile tests, 95/95 backend tests, 939/939
     2027 passage checks, lint 0 errors/12 existing warnings, tsc 0 new
     diagnostics (11 existing), Android Expo bundle export passed (3.78 MB).
+  - Sermon Notes passageRef cloud sync completed on backend dev ee4431a (default
+    "", validated string, POST/PUT/version snapshot/restore/409 conflictBody)
+    and mobile dev (create/edit pending_update/conflict sync + automatic
+    one-time local-to-cloud backfill when server returns "" at equal version).
 
 Importer behavior:
 - scripts/seedReadingPlan.js delegates to scripts/readingPlanImport.js.
