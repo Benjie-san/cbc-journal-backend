@@ -1,105 +1,40 @@
-require("dotenv").config();
-const fs = require("fs");
-const path = require("path");
-const { connectDB } = require("../src/db");
-const ReadingPlanDay = require("../src/models/ReadingPlanDay");
+"use strict";
 
-const DATA_DIR = path.join(__dirname, "..", "data");
-const YEAR_FILE = /^\d{4}\.json$/;
+const { ImportError, parseArgs, readSource, runImport } = require("./readingPlanImport");
 
-function loadPlan(filePath) {
-  const raw = fs.readFileSync(filePath, "utf8");
-  return JSON.parse(raw);
-}
+const HELP = "Usage: node scripts/seedReadingPlan.js --year 2027 --file data/2027.json " +
+  "--sha256 <reviewed-file-sha256> --uri mongodb://127.0.0.1:27017 --database <database> " +
+  "[--dry-run] [--apply --confirm-database <database> --expect-inserts <count> --manifest <new-external-path.jsonl>]\n" +
+  "Dry run is the default. No .env file is loaded. Production apply also needs --allow-production and separate operator approval.";
 
-function normalizeVerse(verse) {
-  return (verse || "").trim();
-}
-
-function buildOps(plan, year) {
-  const ops = [];
-
-  Object.entries(plan).forEach(([month, days]) => {
-    days.forEach((day) => {
-      const verse = normalizeVerse(day.verse);
-      if (!verse) return;
-
-      const date = Number(day.date);
-      const order = Number(day.id);
-      const isSermonNotes = verse.toLowerCase() === "sermon notes";
-
-      ops.push({
-        updateOne: {
-          filter: { year, month, date },
-          update: {
-            $set: {
-              year,
-              month,
-              date,
-              order,
-              verse,
-              isSermonNotes,
-            },
-          },
-          upsert: true,
-        },
-      });
+async function main(args = process.argv.slice(2)) {
+  let client;
+  try {
+    const options = parseArgs(args);
+    if (options.help) { console.log(HELP); return 0; }
+    readSource(options); // Fail offline before loading the driver or making a connection.
+    const { MongoClient } = require("mongoose").mongo;
+    client = new MongoClient(options.uri, {
+      appName: "cbc-reading-plan-import", maxPoolSize: 1,
+      serverSelectionTimeoutMS: 5000, connectTimeoutMS: 5000,
     });
+    await client.connect();
+    const report = await runImport(client.db(options.database), options);
+    console.log(JSON.stringify(report, null, 2));
+    return 0;
+  } catch (error) {
+    // Do not print driver errors, connection strings, credentials, or file contents.
+    console.error(error instanceof ImportError ? error.message :
+      "Import failed (" + error.name + (error.code ? ", code " + error.code : "") + "). Inspect any prepared manifest before retrying.");
+    return 1;
+  } finally { if (client) await client.close(); }
+}
+
+if (require.main === module) {
+  main().then(code => { process.exitCode = code; }).catch(() => {
+    console.error("Import cleanup failed; inspect any prepared manifest before retrying.");
+    process.exitCode = 1;
   });
-
-  return ops;
 }
 
-function getTargetFiles() {
-  const args = process.argv.slice(2);
-  const yearArg = args.find((arg) => /^\d{4}$/.test(arg));
-  const files = fs
-    .readdirSync(DATA_DIR)
-    .filter((file) => YEAR_FILE.test(file));
-
-  if (!files.length) {
-    throw new Error(`No year JSON files found in ${DATA_DIR}`);
-  }
-
-  if (!yearArg) return files;
-
-  const target = files.filter((file) => file.startsWith(yearArg));
-  if (!target.length) {
-    throw new Error(`No JSON file found for year ${yearArg}`);
-  }
-
-  return target;
-}
-
-async function seed() {
-  const files = getTargetFiles();
-  const summary = {};
-
-  for (const file of files) {
-    const year = Number(file.slice(0, 4));
-    const plan = loadPlan(path.join(DATA_DIR, file));
-    const ops = buildOps(plan, year);
-
-    if (!ops.length) {
-      summary[year] = { upserted: 0, modified: 0, matched: 0 };
-      continue;
-    }
-
-    const result = await ReadingPlanDay.bulkWrite(ops, { ordered: false });
-    summary[year] = {
-      upserted: result.upsertedCount,
-      modified: result.modifiedCount,
-      matched: result.matchedCount,
-    };
-  }
-
-  console.log("Seed complete:", summary);
-}
-
-connectDB()
-  .then(seed)
-  .then(() => process.exit(0))
-  .catch((err) => {
-    console.error("Seed failed:", err);
-    process.exit(1);
-  });
+module.exports = { main, HELP };

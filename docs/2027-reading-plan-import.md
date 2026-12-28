@@ -10,14 +10,14 @@ Reference checksums:
 - Source workbook: SHA256 `1C738CB1E924750E96A9AC23B2D2A5400A330ABFE1B6AB7BE005A356B7928CFD`
 - The separate [monthly-theme JSON](../data/2027-monthly-themes.json) does not match the annual-seed filename pattern and is not an import input.
 
-The existing seed script is unsafe for this task: it loads environment configuration and connects/writes immediately; without a year argument it can process all annual JSON files. Do not execute or require it.
+The [seed entry point](../scripts/seedReadingPlan.js) is now hardened and delegates to [readingPlanImport.js](../scripts/readingPlanImport.js). It never loads `.env` or application models, requires explicit year/file/checksum/URI/database arguments, defaults to a read-only dry run, and does nothing when required as a module. The previous implicit all-year write behavior has been removed.
 
 Preflight production counts reported for `journal.readingplandays` are 2024: 366, 2025: 365, 2026: 365, 2027: 0 (1,096 total). Recheck these before any approved production write. Expected total after a correct 2027 import is 1,461, assuming the baseline is still unchanged.
 
 ## Agreed six-step plan
 
-1. **Harden the existing importer entry point.** Make target year, database, and input file explicit. Default to dry-run, prevent execution on require, require an explicit apply action, show the selected target and counts, and stop if any 2027 date conflicts with a non-identical existing record. Skip identical records without rewriting timestamps. Never process other years implicitly. Separate pure validation/operation planning from database execution so tests never load production configuration.
-2. **Prove behavior in isolation.** Use a dedicated local test database only. Run the import twice and verify the second run makes no changes. Confirm existing document IDs remain stable and existing ReadingCompletion references, journals, versions, and streak data remain untouched. Exercise conflict handling and failure cases with disposable test data.
+1. **Completed: harden the existing importer entry point.** Make target year, database, and input file explicit. Default to dry-run, prevent execution on require, require an explicit apply action, show the selected target and counts, and stop if any 2027 date conflicts with a non-identical existing record. Skip identical records without rewriting timestamps. Never process other years implicitly. Separate pure validation/operation planning from database execution so tests never load production configuration.
+2. **Completed: prove behavior in isolation.** Use a dedicated local test database only. Run the import twice and verify the second run makes no changes. Confirm existing document IDs remain stable and existing ReadingCompletion references, journals, versions, and streak data remain untouched. Exercise conflict handling and failure cases with disposable test data.
 3. **Prove backup recovery.** Create a fresh production backup with a checksum and restore it into a separately named, isolated verification database. Verify document counts, identities, canonical document digests, and indexes against the captured backup baseline. Do not restore into production or into the empty import-rehearsal database. Keep the manual encrypted MEGA workflow unchanged. Backup verification handles private data; do not place archive contents or credentials in Git or chat.
 4. **Review the exact production dry run.** Reconfirm `127.0.0.1:27017`, database `journal`, collection `readingplandays`, 2024-2027 counts, source checksum, proposed inserts/skips/conflicts, and expected before/after totals. The input checksum must match the reviewed annual JSON above. The current expected change is 365 inserts, zero updates/deletions, and a total of 1,461 reading-plan rows. Recheck immediately before applying; any unexpected database or file change stops the operation. Record the run's proposed new IDs and rollback information before writes.
 5. **Get separate approval and apply the reviewed production import.** Approval must name the production database and authorize a 2027-only write. Only then apply the reviewed missing-row inserts to `journal.readingplandays`. No approval for this plan, test setup, or dry run authorizes a production mutation.
@@ -28,7 +28,7 @@ Preflight production counts reported for `journal.readingplandays` are 2024: 366
 - Runtime deployment and mobile 2027 year selection/UI are separate workstreams.
 - Quarterly themes are deferred. Monthly themes are maintained in a separate JSON file and are not added to the annual JSON or imported as reading-plan rows.
 - Full product smoke testing and the Windows Update restart test remain deferred.
-- Importer implementation, focused importer tests, production backup/restore rehearsal, production dry run, and production import remain pending.
+- Importer implementation and the isolated rehearsal are complete. Fresh production backup/restore verification, the final production dry run, separate production approval, and the production import remain pending.
 
 ## Test database setup
 
@@ -40,9 +40,9 @@ The plan includes only the relevant indexes from the ReadingPlanDay and ReadingC
 - `readingcompletions`: `userId_1`, `dayId_1`, and unique `{userId:1, dayId:1}`.
 - The other three collections initially have only MongoDB’s default `_id` index. This is not full application index parity.
 
-Test database status: **created and independently verified on 2026-12-28**. Refresh the `127.0.0.1:27017` connection in Compass to discover `journal_brp_test_2027`.
+Test database status: **created; isolated import rehearsal completed on 2026-12-28**. Refresh the `127.0.0.1:27017` connection in Compass to discover `journal_brp_test_2027`.
 
-Setup verification:
+Initial empty-database setup verification (historical snapshot):
 
 - All five test collections contain zero documents; no 2027 rows or user fixtures have been imported.
 - `readingplandays` has seven indexes including `_id_`; `readingcompletions` has four including `_id_`. All index keys and uniqueness options match the setup scope above.
@@ -50,8 +50,106 @@ Setup verification:
 - The digest of all production reading-plan records, including IDs, is unchanged. Setup made no production writes.
 - Five independent mocked helper checks passed: inert module import, refusal of an existing database, refusal of the production database identity, exact test-only empty setup, and connection closure on failure.
 
-These are setup-time observations, not a permanent baseline or production-import approval. Importer implementation and the import rehearsal are still pending.
+These are setup-time observations, not the current populated test state or production-import approval. The completed rehearsal and current test contents are recorded below.
 
-Keep production application configuration, the running API, and scheduled tasks unchanged. A future test backend must explicitly target this database and use a different port from production. Use synthetic user/journal/version/completion fixtures for importer preservation tests; do not copy production user data. No database drop or automatic cleanup is authorized by this setup.
+Keep production application configuration, the running API, and scheduled tasks unchanged. A future test backend must explicitly target this database and use a different port from production. Use synthetic user/journal/version/completion fixtures for importer preservation tests; do not copy production user data. No database was dropped and no pre-existing data was cleared during this rehearsal. Never copy the entire test database into production.
 
 Operational references: [backup and recovery](backup-recovery.md), [deployment](deployment.md), and [local Git workflow](local-git-workflow.md).
+
+## Importer usage and safeguards
+
+From the backend checkout, this command is read-only and can be rerun against the
+current populated test database:
+
+```powershell
+node scripts/seedReadingPlan.js --year 2027 --file data/2027.json --sha256 7BC6E9674EF9BAFCF3CC5ED7133BC9AB70E86B239FCFE0FF69483A7A7F34ACE4 --uri mongodb://127.0.0.1:27017 --database journal_brp_test_2027
+```
+
+The expected current result is zero planned inserts and 365 skips. Offline
+focused checks are `node --test reading-plan-import.test.js`; the full
+`npm test` suite does not run the live-database rehearsal.
+
+- The CLI intentionally accepts only the verified local endpoint above, with
+  database specified separately; there is no environment/configuration fallback.
+- Any apply requires `--apply`, a matching `--confirm-database`,
+  `--expect-inserts` matching a fresh dry run, and a new `--manifest` JSONL
+  file outside the repository. Its parent directory must already exist.
+- Applying to `journal` additionally requires `--allow-production` and the
+  separate approval/backup procedure in this plan. That flag was never used
+  during the rehearsal.
+- The importer requires the existing nonpartial unique date index and does not
+  create indexes. It only writes missing `readingplandays` through
+  `$setOnInsert`, using the raw driver so Mongoose cannot refresh timestamps on
+  existing rows. Other collections are never written by the importer.
+- Conflicts, duplicate/extra dates, and exact string-valued target years cause
+  refusal. A dry run validates only the target-year import; it does not replace
+  whole-production baseline, backup, or protected-collection checks.
+- The exclusive manifest is fsynced with proposed new IDs before any write.
+  Completion/failure events record acknowledged IDs afterward. There is no
+  multi-document transaction or automatic rollback: a failure can leave partial
+  inserts. Reconcile proposed IDs against the database before retrying or
+  authorizing a scoped rollback, especially after a lost acknowledgement.
+
+## Completed isolated rehearsal: 2026-12-28
+
+All runs below targeted `journal_brp_test_2027` on `127.0.0.1:27017`.
+
+| Run | Planned inserts | Inserted | Modified | Skipped |
+| --- | ---: | ---: | ---: | ---: |
+| Default dry run | 365 | 0 | 0 | 0 |
+| First explicit apply | 365 | 365 | 0 | 0 |
+| Second explicit apply | 0 | 0 | 0 | 365 |
+| Final explicit dry run | 0 | 0 | 0 | 365 |
+
+The first apply used `--expect-inserts 365`; the second used
+`--expect-inserts 0`. Each used its own new external manifest. The current
+database is populated, so do not repeat the original first-apply assumptions.
+
+Verified outcomes:
+
+- All 365 stored 2027 date/reading pairs match the reviewed JSON; all 52 Sunday
+  sermon markers are correct.
+- Dry-run and apply attempts against a synthetic conflicting 2027 date were
+  rejected before any write or manifest creation. Full before/after test
+  snapshots matched. The two temporary conflict records were then removed by
+  their exact newly created IDs and this run's synthetic marker.
+- One clearly labelled synthetic user, journal, version, prior-year completion,
+  and one prior-year reading per year (2024-2026) were used. No production user
+  data was copied.
+- A second synthetic completion was added for an imported 2027 day before the
+  second apply. Both completion references still resolve to their original
+  reading-day and journal IDs.
+- Prior-year fixture IDs/records and protected collection digests were unchanged
+  by the importer. The complete second-run snapshot matched the first-run state
+  after adding that completion, including every 2027 ID and timestamp.
+- The synthetic user's current streak of 2 and historical longest streak of 99
+  were preserved; the importer did not invoke journal/streak business logic.
+- All 87 backend tests passed (67 existing tests plus 20 focused offline importer
+  checks with explicitly labelled failure/race doubles). The real MongoDB
+  rehearsal above was a separate run.
+- Production collection counts and the digest of all production reading-plan
+  records matched before/after the rehearsal. Production remains at 1,096
+  reading-plan rows and zero 2027 rows. No production writes, runtime changes,
+  deployment, or push were performed.
+
+Current test database contents:
+
+| Collection | Documents | Contents |
+| --- | ---: | --- |
+| `users` | 1 | Synthetic preservation fixture |
+| `journalentries` | 1 | Synthetic preservation fixture |
+| `journalversions` | 1 | Synthetic preservation fixture |
+| `readingplandays` | 368 | 365 actual 2027 rows plus three historical fixtures |
+| `readingcompletions` | 2 | Synthetic references to historical and 2027 days |
+
+Evidence remains outside Git at
+`C:\Users\zerep\AppData\Local\Temp\cbc-brp-rehearsal-OC2zEE`:
+`rehearsal-report.json`, `first-import.jsonl`, `second-import.jsonl`, and the
+captured CLI reports. An independent post-run read verified that all 365 stored
+2027 IDs match the first manifest, completion references resolve, and production
+reading-plan records remain unchanged.
+
+The next production step is the fresh backup and isolated restore verification,
+followed by the reviewed production dry run and separate write approval. Mobile
+2027 availability, quarterly UI, full product smoke testing, and Windows Update
+restart testing remain separate/deferred.
