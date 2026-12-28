@@ -93,10 +93,17 @@ Completed checks and isolated database state (2026-12-28):
     Follow-up dry run returned plannedInserts:0, skipped:365 with zero drift.
   - Populated test DB journal_brp_test_2027 remained completely unchanged.
   - Remaining databases: admin, config, journal, journal_brp_test_2027, local.
-- Mobile's last recorded verification is still 2026-12-15: 79 mobile tests,
-  six independent checks, Android bundling, lint with zero errors/12 existing
-  warnings, and 11 unrelated TypeScript diagnostics. These were not rerun for
-  the BRP/backend work or this documentation update.
+- Mobile 2027 integration is completed on dev commit 52e0cb2 (previous sync
+  checkpoint f90c3e7, activity-day support 846c71e):
+  - Shared src/constants/readingPlan.ts (2024-2027, PURER, 12 monthly themes).
+  - Home/BRP aligned defaults, stale year-switch guards, ordered SQLite cache,
+    planStore hydrate race guard, and 2024-2026 preservation.
+  - src/utils/biblePassage.ts fixes comma-separated/mixed-range passages
+    (Sept 29 Proverbs 17:15, 23 and Dec 16 Proverbs 15:8, 29) across ASV, KJV,
+    and Tagalog.
+  - Verified 2026-12-28: 86/86 mobile tests (79 existing + 7 new), 939/939
+    2027 passage checks, lint 0 errors/12 existing warnings, tsc 0 new
+    diagnostics (11 existing), Android Expo bundle export passed (3.78 MB).
 
 Importer behavior:
 - scripts/seedReadingPlan.js delegates to scripts/readingPlanImport.js.
@@ -117,17 +124,13 @@ Importer behavior:
 - The dry run checks the target year, not the whole production baseline.
 
 Next remaining sequence:
-1. Enable 2027 in mobile (journal repo, dev branch) in a focused slice:
-   Home/BRP year dropdown, annual title (PURER) and 12 monthly themes from
-   data/2027-monthly-themes.json, hydration/defaults, and offline caching while
-   keeping 2024-2026 usable. Fix the existing reader dropping the second verse
-   in comma-separated passages (September 29 and December 16). Keep existing
-   passage-based completion matching unchanged.
-2. Keep backend deployment, push, branch promotion, quarterly UI, full
-   phone/emulator smoke testing, and Windows Update restart testing separate
-   until explicitly requested. Do not re-run the 2027 production apply; if
-   checked again, only a read-only dry run (expected plannedInserts:0,
-   skipped:365) is needed.
+1. Run user-led phone/emulator smoke testing for the 2027 BRP dropdown,
+   themes, offline cache, comma-separated passages (Sept 29 & Dec 16), and
+   sync/streak flows when ready.
+2. Keep quarterly UI, Windows Update restart testing, push, branch promotion,
+   and production backend deployment separate until explicitly requested.
+   Do not re-run the 2027 production apply; if checked again, only a read-only
+   dry run (expected plannedInserts:0, skipped:365) is needed.
 
 Limits and preservation:
 - Full product phone/emulator smoke testing and Windows Update restart

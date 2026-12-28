@@ -36,7 +36,7 @@ backend implementation `f64cb15` on `dev`. Start with the updated
 | Fresh backup & restore verify | Passed 2026-12-28 (2,023 docs verified; temp verify DB dropped under auth) |
 | Production dry run & apply | Completed 2026-12-28 (`365` inserted, `0` modified/skipped; rerun `0`/`365`) |
 | Production 2027 data | Imported (`1,461` total: `2024:366`, `2025:365`, `2026:365`, `2027:365`) |
-| Mobile 2027 dropdown/themes | Not implemented; Home/BRP still stop at 2026 |
+| Mobile 2027 dropdown/themes | Completed 2026-12-28 on mobile `dev` (`52e0cb2`, 86/86 tests, bundle passed) |
 | Full product / Windows Update tests | Explicitly deferred |
 
 The test database `journal_brp_test_2027` is on the same local server as
@@ -81,10 +81,16 @@ production import and mobile release remain distinct.
    365/365 source fidelity, 52 Sunday markers, manifest `_id` parity, unchanged
    2024–2026/protected digests, and a zero-change rerun (`plannedInserts: 0`,
    `skipped: 365`). Total `journal.readingplandays` is now `1,461`.
-3. Enable the mobile 2027 year/title/monthly markers, hydration/defaults and
-   cache behavior in a separate slice. The existing reader drops the second
-   verse in the September 29 / December 16 comma-separated references and
-   needs a focused fix. Preserve previous years and current completion semantics.
+3. Completed 2026-12-28 on mobile `dev` (`52e0cb2`): added shared `2024–2027`
+   plan config (`PURER` + 12 monthly themes), aligned Home/BRP defaults with
+   stale-response guards and ordered SQLite caching, guarded `planStore`
+   hydration races, and fixed comma-separated/mixed-range passages (Sept 29 &
+   Dec 16) across ASV/KJV/Tagalog. Verified `86/86` tests, `939/939` passage
+   checks, lint `0` errors/`12` existing warnings, `0` new TS diagnostics, and
+   Android Expo export.
+4. Remaining/deferred: user-led phone/emulator smoke testing, quarterly UI,
+   Windows Update restart testing, push, branch promotion, and production
+   backend deployment.
 
 Follow the [import plan](./2027-reading-plan-import.md) for exact guards,
 commands, actual test results, fixture counts, and manifest paths. About/tutorial
