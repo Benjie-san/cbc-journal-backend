@@ -1,6 +1,6 @@
 # CBC Journal Next-Phase Roadmap
 
-Last updated: 2026-12-28
+Last updated: 2026-12-29
 
 The database recovery, self-hosted backend, Cloudflare Tunnel, Google Play closed-testing release, login, and synchronization milestone is complete. The next phase should prioritize data safety and correctness before adding more clients and features.
 
@@ -19,83 +19,53 @@ Backend/security and synchronization work has since been implemented in reviewed
 slices. Source completion, production deployment, and device acceptance are
 separate milestones; the security/privacy release gates below are not waived.
 
-## Current handoff - 2026-12-28
+## Current handoff - 2026-12-29
 
-2027 data preparation and the isolated import rehearsal are complete through
-backend implementation `f64cb15` on `dev`. Start with the updated
+The 2027 reading plan import, backend production deployment, and Play Store
+Open Testing `v1.1.0` (`versionCode 12`) release are complete. Mobile `dev` is
+now progressing on UI Overhaul & Modularization targeting `v1.2.0` while
+keeping `main` (`v1.1.0`) stable. Start with the updated
 [next-session prompt](./next-session-prompt.md) and
-[import plan/evidence](./2027-reading-plan-import.md).
+[mobile-sync-draft-safety.md](../../journal/docs/mobile-sync-draft-safety.md).
 
 | Work | Recorded status |
 | --- | --- |
-| Daily readings | `data/2027.json`: 365 dates, 52 Sunday sermon markers |
-| Monthly themes | `data/2027-monthly-themes.json`: 12 themes; quarterly UI deferred |
-| Safe importer | Explicit targets/checksum, default dry run, insert-only apply guards |
-| Backend tests | 87 passed on 2026-12-28, including 20 new offline importer checks |
-| Real MongoDB rehearsal | First: 365 inserts; second: zero changes/365 skips |
+| Daily readings & themes | `data/2027.json` (365 dates, 52 Sunday markers) + 12 monthly themes |
+| Production 2027 import | Completed 2026-12-28 (`1,461` total: `2024:366`, `2025:365`, `2026:365`, `2027:365`) |
 | Fresh backup & restore verify | Passed 2026-12-28 (2,023 docs verified; temp verify DB dropped under auth) |
-| Production dry run & apply | Completed 2026-12-28 (`365` inserted, `0` modified/skipped; rerun `0`/`365`) |
-| Production 2027 data | Imported (`1,461` total: `2024:366`, `2025:365`, `2026:365`, `2027:365`) |
-| Mobile 2027 dropdown/themes | Completed 2026-12-28 on mobile `dev` (`52e0cb2`, 86/86 tests, bundle passed) |
-| Full product / Windows Update tests | Explicitly deferred |
+| Backend `planDayKey` & `passageRef` | `d62f8f8` on `dev` & `main` (`c443a4c`, `ee4431a`; **95/95** backend tests passed) |
+| Backend live production deploy | **`20261229-005615-d62f8f80d92c`** (2026-12-29; `/health`, `/ready`, public `/health` 200 OK) |
+| Play Store `v1.1.0` (`12`) | Published 2026-12-29 (Open testing, mobile `main` `40534cf`); verified on real phone |
+| UI Overhaul Phase 1 (`v1.2.0`) | Mobile `dev` `9ebd73e` (**91/91** tests, `0` lint errors, `0` new TS diagnostics, Android export passed) |
+| Quarterly UI / Windows Update tests | Explicitly deferred |
 
-The test database `journal_brp_test_2027` is on the same local server as
-production and is now populated: 365 actual 2027 readings, three historical
-reading fixtures, one synthetic user/journal/version, and two completion
-fixtures. IDs, timestamps, completion references and a synthetic historical
-longest streak of 99 were preserved. Do not rerun empty-DB setup or clear it.
+The test database `journal_brp_test_2027` remains populated and untouched;
+do not recreate or clear it. The original 19 files in `data/2027 Pages/` and
+historical `data/jsonEditor.js` remain user-owned/untracked; do not stage, move,
+publish, or hide them.
 
-Production `journal` remained at 1,096 reading-plan rows and zero 2027 rows;
-before/after counts and the reading-plan digest matched. These are recorded
-rehearsal observations, not a new live health check or production approval.
+## Immediate priority: UI overhaul & modularization (Phase 2+ on mobile `dev`)
 
-The revised source is the user-provided Downloads workbook, not the older BRP
-copy in `data/2027 Pages/`. April 30 was corrected to Ephesians 5:15-21. Monthly
-themes are in B3/E3/H3. All four quarterly headings changed, but they are kept
-separate from the daily-reading JSON. The original 19 files and historical
-`data/jsonEditor.js` remain user-owned/untracked; do not stage, move, publish,
-or hide them merely to satisfy deployment checks.
-
-The underlying sync candidate is unchanged: mobile `f90c3e7` and backend sync
-work from `6017703` preserve activity days, drafts, read-only views and historical
-longest streaks. Mobile's 79 tests, six independent checks, bundling and lint/TS
-baseline are still the recorded 2026-12-15 results, not newly rerun mobile checks.
-Full latest-candidate phone/emulator acceptance remains pending.
-
-The production runtime pointer was last inspected on 2026-12-22 as
-`20261206-185359-25651a7fd0bd` (older `25651a7` source). It was not rechecked or
-activated during this data/import work. Source completion, runtime deployment,
-production import and mobile release remain distinct.
-
-## Immediate priority: post-import mobile 2027 integration
-
-1. Completed 2026-12-28: created fresh production backup
-   `journal-2026-12-28_21-20-07.archive.gz` (`273,933` bytes, checksum verified),
-   proved an isolated restore (`2,023` docs, zero failures, exact `_id`/canonical
-   BSON/24-index parity, zero concurrent app activity), and dropped
-   `journal_restore_verify_20261228_212007` under separate authorization after
-   production verification. See [backup/recovery](./backup-recovery.md).
-2. Completed 2026-12-28: reviewed read-only production dry run, obtained
-   separate explicit approval for `journal`, applied 365 2027-only rows
-   (`manifest`: `2027-production-apply-2026-12-28_22-27-04.jsonl`), verified
-   365/365 source fidelity, 52 Sunday markers, manifest `_id` parity, unchanged
-   2024–2026/protected digests, and a zero-change rerun (`plannedInserts: 0`,
-   `skipped: 365`). Total `journal.readingplandays` is now `1,461`.
-3. Completed 2026-12-28 on mobile `dev` (`52e0cb2`): added shared `2024–2027`
-   plan config (`PURER` + 12 monthly themes), aligned Home/BRP defaults with
-   stale-response guards and ordered SQLite caching, guarded `planStore`
-   hydration races, and fixed comma-separated/mixed-range passages (Sept 29 &
-   Dec 16) across ASV/KJV/Tagalog. Verified `86/86` tests, `939/939` passage
-   checks, lint `0` errors/`12` existing warnings, `0` new TS diagnostics, and
-   Android Expo export.
-4. Remaining/deferred: user-led phone/emulator smoke testing, quarterly UI,
-   Windows Update restart testing, push, branch promotion, and production
-   backend deployment.
-
-Follow the [import plan](./2027-reading-plan-import.md) for exact guards,
-commands, actual test results, fixture counts, and manifest paths. About/tutorial
-and directory publication/privacy decisions, quarterly UI, and the deferred
-product/Windows Update tests are not automatically resumed by this work.
+1. **Completed (`v1.1.0` live baseline)**:
+   - Production 2027 import verified and complete (`1,461` rows in `journal`).
+   - Backend deployed from `main` `d62f8f8` as `20261229-005615-d62f8f80d92c`.
+   - Mobile `v1.1.0` (`versionCode 12`, `main` `40534cf`) published to Play Store
+     Open Testing and confirmed live on a real phone update (including Sermon
+     Notes `passageRef` cloud save).
+2. **Completed on mobile `dev` (`9ebd73e`, Phase 1 for `v1.2.0`)**:
+   - Design tokens and theme helpers in `src/theme.ts` and shared primitives in
+     `src/components/ui/` (`Card`, `Chip`, `AppModal`, `ScreenHeader`,
+     `EntryCard`).
+   - Adopted in `ConfirmModal.tsx`, `NoticeModal.tsx`, `app/(tabs)/index.tsx`,
+     and `app/(tabs)/search.tsx`.
+3. **Next phases on mobile `dev` (`v1.2.0`)**:
+   - Phase 2: Home (`app/(tabs)/index.tsx`) & BRP (`app/(tabs)/brp.tsx`)
+     modularization.
+   - Phase 3: `app/journal/editor.tsx` split (preserve draft-safety invariants
+     and register extracted modules in `tests/journalEditor.behavior.test.cjs`).
+   - Phase 4: Settings, Trash, Profile, and Auth polish.
+4. Separate/deferred: quarterly UI, Windows Update restart testing, push, and
+   branch promotion.
 
 ## Confirmed product direction
 
@@ -243,9 +213,8 @@ Before production:
 
 ## Next-session handoff
 
-Start with [next-session-prompt.md](./next-session-prompt.md) and the completed
-[import rehearsal/remaining sequence](./2027-reading-plan-import.md).
-The next operational work is fresh backup/restore verification and a reviewed
-production dry run before separate write approval. Do not repeat the source
-inventory, recreate the populated test DB, deploy pending code, import
-production data, or resume deferred full smoke testing automatically.
+Start with [next-session-prompt.md](./next-session-prompt.md) to continue UI
+Overhaul & Modularization Phase 2+ on mobile `dev` (`v1.2.0`), keeping `main`
+(`v1.1.0`) and the live backend release (`20261229-005615-d62f8f80d92c`)
+untouched. Do not repeat the 2027 import, recreate the populated test DB, push,
+deploy, or resume deferred quarterly/Windows Update work automatically.

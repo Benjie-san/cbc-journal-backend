@@ -1,6 +1,6 @@
 # Journal Self-Hosting Runbook
 
-Last updated: 2026-12-28
+Last updated: 2026-12-29
 
 This records the migration from MongoDB Atlas and Render to a local Windows-hosted database and API, with Cloudflare Tunnel providing the stable public HTTPS endpoint.
 
@@ -13,35 +13,36 @@ For a clean installation or rebuild, follow [self-hosting-setup.md](./self-hosti
 
 The ordered work after this migration is tracked in [next-phase-roadmap.md](./next-phase-roadmap.md).
 
-## Current handoff - 2026-12-28
-
-Backend `dev` implementation `f64cb15` includes the 2027 readings, separate
-monthly-theme JSON, guarded importer and 20 new offline importer checks.
-All 87 backend tests passed, and a real rehearsal against
-`journal_brp_test_2027` inserted 365 rows first and changed none on rerun.
-The test database on `127.0.0.1:27017` now contains 365 actual 2027 readings
-plus three historical fixtures and synthetic preservation records. It is not
-empty; do not recreate or clear it. See the
-[import plan/evidence](./2027-reading-plan-import.md).
-
-Production `journal` was unchanged during the rehearsal: 1,096 reading-plan
-rows and zero 2027 rows, with matching before/after counts and plan digest.
-A fresh production backup/isolated restore, final production dry run and
-separate write approval remain pending. No production import, deployment,
-runtime activation, push, app configuration change or task restart was done.
+## Current handoff - 2026-12-29
 
 Production runs an exported release under `C:\ProgramData\CBCJournal`, not the
-editable checkout. The selected pointer was LAST observed on 2026-12-22 as
-`20261206-185359-25651a7fd0bd`, older than the sync/BRP candidates. It was not
-rechecked during this documentation update; it is not evidence of current
-health. Do not start a checkout server on production port 4000. A future test
-backend must use the test database and a different port; activation follows
-[deployment.md](./deployment.md) only when explicitly authorized.
+editable checkout. The live runtime pointer (`current-release.txt`) is
+**`20261229-005615-d62f8f80d92c`**, deployed on 2026-12-29 from backend `main`
+`d62f8f8` (`95/95` backend tests passed; includes `planDayKey` `c443a4c` and
+Sermon Notes `passageRef` sync `ee4431a`). Local `/health`, `/ready`, and
+`https://api.cbcjournal.cc/health` returned `200 OK`. Previous release
+`20261206-185359-25651a7fd0bd` was retained for manual rollback.
 
-Mobile still needs 2027 year/title/monthly-marker and cache integration;
-quarterly UI, full phone/emulator smoke testing and Windows Update-specific
-restart testing remain deferred. The ordinary restart drill below is
-historical evidence. Continue with [the handoff](./next-session-prompt.md).
+Because the backend checkout retains untracked user-owned raw files
+(`data/2027 Pages/`, `data/jsonEditor.js`), `Deploy-CBCJournal.ps1` (which
+requires Administrator elevation and empty `git status --porcelain`) should be
+run against a clean temp `git clone --branch main --single-branch`, with
+`npm ci --no-audit --no-fund` executed inside that clone before passing
+`-RepositoryPath $clean`. Do not start a checkout server on production port
+4000.
+
+Database state: production `journal.readingplandays` contains `1,461` rows
+(`2024:366`, `2025:365`, `2026:365`, `2027:365`). `journal_brp_test_2027`
+remains populated and untouched; do not recreate or clear it. The temporary
+restore verification DB (`journal_restore_verify_20261228_212007`) was dropped
+under authorization after post-apply verification. See
+[2027-reading-plan-import.md](./2027-reading-plan-import.md).
+
+Mobile state: Play Store Open Testing `v1.1.0` (`versionCode 12`, mobile
+`main` `40534cf`) was published on 2026-12-29 and verified on a real phone.
+Mobile `dev` (`9ebd73e`) has completed UI Overhaul & Modularization Phase 1
+for `v1.2.0`. Quarterly UI and Windows Update-specific restart testing remain
+deferred. Continue with [the handoff](./next-session-prompt.md).
 
 ## Current architecture
 
