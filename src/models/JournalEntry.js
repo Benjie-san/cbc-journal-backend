@@ -22,6 +22,10 @@ const journalEntrySchema = new mongoose.Schema(
             type: String,
             immutable: true,
         },
+        planDayKey: {
+            type: String,
+            immutable: true,
+        },
 
         content: {
             question: { type: String, default: "" },

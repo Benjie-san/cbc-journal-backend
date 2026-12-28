@@ -55,6 +55,7 @@ router.post("/", async (req, res) => {
          userId: req.user.userId,
          createdAt,
          activityDay: req.body.activityDay || activityDayInManila(createdAt),
+         ...(req.body.planDayKey !== undefined ? { planDayKey: req.body.planDayKey } : {}),
          title: req.body.title,
          scriptureRef: req.body.scriptureRef,
          content: req.body.content,
@@ -308,6 +309,9 @@ router.put("/:id", async (req, res) => {
       if (validationError) return invalid(res, validationError);
       if (Object.prototype.hasOwnProperty.call(req.body, "activityDay")) {
          return invalid(res, "activityDay is immutable");
+      }
+      if (Object.prototype.hasOwnProperty.call(req.body, "planDayKey")) {
+         return invalid(res, "planDayKey is immutable");
       }
       const { content, title, scriptureRef, tags, baseVersion } = req.body;
 
