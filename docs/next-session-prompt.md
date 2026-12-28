@@ -93,15 +93,20 @@ Completed checks and isolated database state (2026-12-28):
     Follow-up dry run returned plannedInserts:0, skipped:365 with zero drift.
   - Populated test DB journal_brp_test_2027 remained completely unchanged.
   - Remaining databases: admin, config, journal, journal_brp_test_2027, local.
-- Mobile 2027 integration is completed on dev commit 52e0cb2 (previous sync
-  checkpoint f90c3e7, activity-day support 846c71e):
-  - Shared src/constants/readingPlan.ts (2024-2027, PURER, 12 monthly themes).
+- Mobile 2027 integration and duplicate-verse BRP fix are completed on dev
+  (52e0cb2 -> 45f4c56 full 2027 title -> 383da80 planDayKey fix; backend
+  planDayKey support c443a4c, 91/91 backend tests passed):
+  - Shared src/constants/readingPlan.ts (2024-2027, full 2027 theme title,
+    12 monthly themes, and planDayKey/month-scoped matching helpers).
   - Home/BRP aligned defaults, stale year-switch guards, ordered SQLite cache,
     planStore hydrate race guard, and 2024-2026 preservation.
   - src/utils/biblePassage.ts fixes comma-separated/mixed-range passages
     (Sept 29 Proverbs 17:15, 23 and Dec 16 Proverbs 15:8, 29) across ASV, KJV,
     and Tagalog.
-  - Verified 2026-12-28: 86/86 mobile tests (79 existing + 7 new), 939/939
+  - Optional immutable planDayKey (YYYY-MM-DD) scopes BRP/Home entries to one
+    exact reading day (offline-first, preserved across older-backend sync ACKs;
+    legacy entries fall back to same year/month + normalized scriptureRef).
+  - Verified 2026-12-28: 89/89 mobile tests, 91/91 backend tests, 939/939
     2027 passage checks, lint 0 errors/12 existing warnings, tsc 0 new
     diagnostics (11 existing), Android Expo bundle export passed (3.78 MB).
 
