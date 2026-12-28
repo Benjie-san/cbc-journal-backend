@@ -1,6 +1,6 @@
 # Journal Self-Hosting Runbook
 
-Last updated: 2026-12-22
+Last updated: 2026-12-28
 
 This records the migration from MongoDB Atlas and Render to a local Windows-hosted database and API, with Cloudflare Tunnel providing the stable public HTTPS endpoint.
 
@@ -13,20 +13,35 @@ For a clean installation or rebuild, follow [self-hosting-setup.md](./self-hosti
 
 The ordered work after this migration is tracked in [next-phase-roadmap.md](./next-phase-roadmap.md).
 
-## Current handoff — 2026-12-22
+## Current handoff - 2026-12-28
+
+Backend `dev` implementation `f64cb15` includes the 2027 readings, separate
+monthly-theme JSON, guarded importer and 20 new offline importer checks.
+All 87 backend tests passed, and a real rehearsal against
+`journal_brp_test_2027` inserted 365 rows first and changed none on rerun.
+The test database on `127.0.0.1:27017` now contains 365 actual 2027 readings
+plus three historical fixtures and synthetic preservation records. It is not
+empty; do not recreate or clear it. See the
+[import plan/evidence](./2027-reading-plan-import.md).
+
+Production `journal` was unchanged during the rehearsal: 1,096 reading-plan
+rows and zero 2027 rows, with matching before/after counts and plan digest.
+A fresh production backup/isolated restore, final production dry run and
+separate write approval remain pending. No production import, deployment,
+runtime activation, push, app configuration change or task restart was done.
 
 Production runs an exported release under `C:\ProgramData\CBCJournal`, not the
-editable checkout. Read-only inspection found the selected release pointer
-`20261206-185359-25651a7fd0bd`; backend `dev` contains newer activity-day and
-derived-streak changes at `6017703`. The pointer is not proof of current health.
-Do not start a second checkout server on the production port. Follow
-[deployment.md](./deployment.md) for an explicitly authorized activation.
+editable checkout. The selected pointer was LAST observed on 2026-12-22 as
+`20261206-185359-25651a7fd0bd`, older than the sync/BRP candidates. It was not
+rechecked during this documentation update; it is not evidence of current
+health. Do not start a checkout server on production port 4000. A future test
+backend must use the test database and a different port; activation follows
+[deployment.md](./deployment.md) only when explicitly authorized.
 
-The immediate task is 2027 data inventory/mapping, with no production import or
-deployment authorized by the documentation handoff. Full phone/emulator smoke
-testing and the Windows Update-specific restart test are deferred. The ordinary
-restart drill below is historical evidence, not an update-restart result.
-Use [next-session-prompt.md](./next-session-prompt.md) to continue.
+Mobile still needs 2027 year/title/monthly-marker and cache integration;
+quarterly UI, full phone/emulator smoke testing and Windows Update-specific
+restart testing remain deferred. The ordinary restart drill below is
+historical evidence. Continue with [the handoff](./next-session-prompt.md).
 
 ## Current architecture
 

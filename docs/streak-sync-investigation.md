@@ -1,19 +1,29 @@
 # Streak synchronization investigation
 
-## Current status — 2026-12-22
+## Current status - 2026-12-28
 
-The initial investigation below is historical. The derived-streak candidate is
-implemented in backend `6017703` and mobile `f90c3e7`; its behavior and recorded
-2026-12-15 verification appear at the end of this document. The selected runtime
-release still points to the older `25651a7` checkpoint as inspected on 2026-12-22;
-this documentation update did not check live health or deploy the candidate.
+The investigation below is historical. The derived-streak implementation in
+backend `6017703` and mobile `f90c3e7` is unchanged by the 2027 data work.
+Its recorded 2026-12-15 automated checks and deferred device acceptance remain
+unchanged. The runtime pointer
+was last observed on 2026-12-22 at the older `25651a7` release; neither that
+pointer nor live API health was rechecked for this documentation update.
 
-The user has deferred full latest-candidate device acceptance to prioritize
-2027 data preparation. Preserve historical longest streak, immutable activity
-days, and read-only entry views during that work. Annual plan imports must not
-create user journals or rewrite streaks. Continue from
-[the 2027 handoff](./next-session-prompt.md) and
-[the roadmap](./next-phase-roadmap.md), keeping the deferred tests pending.
+Backend `f64cb15` adds the guarded reading-plan importer and 20 offline checks;
+all 87 backend tests passed on 2026-12-28. A separate real MongoDB rehearsal
+preserved synthetic journals, versions, completion references and stored
+current/longest streak values 2/99, while inserting 365 reading-plan rows first
+and making zero changes on rerun. This checks importer preservation, not
+latest-device acceptance or a new test of the streak business logic.
+
+Production remained unchanged and has not received 2027 rows. Fresh production
+backup/restore verification, a reviewed production dry run and explicit write
+approval are next; see [the import plan](./2027-reading-plan-import.md).
+Full latest-candidate device acceptance and the Windows Update restart test
+remain deferred. Preserve historical longest streaks, immutable activity days
+and read-only entry views; annual imports never create user journals or rewrite
+streaks. Continue from [the handoff](./next-session-prompt.md) and
+[roadmap](./next-phase-roadmap.md).
 
 ## Reproduction evidence
 

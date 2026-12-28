@@ -1,6 +1,6 @@
 # CBC Journal Practical Hardening Plan
 
-Last updated: 2026-12-22
+Last updated: 2026-12-28
 
 This plan is intentionally sized for a home-hosted journal service with fewer
 than 100 expected users. The goal is to protect private journal data and keep
@@ -15,11 +15,20 @@ protection have been implemented in bounded slices. The latest activity-day and
 derived-streak changes are on `dev`; deployment and device acceptance are separate.
 See [the roadmap](./next-phase-roadmap.md) for dated checkpoints and verification.
 
-The immediate user priority is **2027 data preparation**. Full phone/emulator
-acceptance and the Windows Update restart test are explicitly deferred. Focused
-tests for new data extraction/import work remain required. Start the next session
-with [the 2027 handoff](./next-session-prompt.md); do not resume deployment or the
-full smoke test automatically.
+2027 extraction, the guarded importer, and the real isolated MongoDB rehearsal
+are complete through backend `f64cb15`. All 87 backend tests passed on
+2026-12-28 (67 existing plus 20 focused offline importer checks). The rehearsal
+inserted 365 rows first and made zero changes on rerun, preserving IDs,
+timestamps, synthetic completion references and stored historical bests.
+
+The next priority is a fresh verified production backup/isolated restore and
+reviewed production dry run before separate production-write approval.
+Production still had zero 2027 rows at rehearsal verification. Mobile 2027
+availability and quarterly UI are not implemented. Full phone/emulator
+acceptance and Windows Update restart testing remain explicitly deferred.
+Use the [current handoff](./next-session-prompt.md) and
+[import plan/evidence](./2027-reading-plan-import.md); do not restart the
+completed inventory/rehearsal or treat these tests as production activation.
 
 ## Constraints
 
@@ -102,7 +111,7 @@ history, deletion, restoration, and reading completion.
 Status: atomic journal updates/history restores, owner-scoped retry idempotency,
 and journal-derived streaks are implemented. The latest candidate preserves the
 historical longest streak and treats opening/prefilling an entry as read-only.
-Last recorded verification (2026-12-15): 79 mobile tests, 67 mocked backend tests,
+Verification for that sync slice (2026-12-15): 79 mobile tests, 67 mocked backend tests,
 six independent checks, and Android bundle export passed. Full latest-candidate
 device acceptance is deferred; see [the investigation](./streak-sync-investigation.md).
 
@@ -131,4 +140,3 @@ Before public release, implement account export/deletion across Firebase,
 users, journals, versions, completions, logs, and documented backup retention.
 Complete the privacy notice, terms, youth/privacy review, and store disclosures
 from actual behavior.
-

@@ -1,10 +1,13 @@
 # CBC Journal Next-Phase Roadmap
 
-Last updated: 2026-12-22
+Last updated: 2026-12-28
 
 The database recovery, self-hosted backend, Cloudflare Tunnel, Google Play closed-testing release, login, and synchronization milestone is complete. The next phase should prioritize data safety and correctness before adding more clients and features.
 
 ## Current milestone status
+
+These are recorded operational milestones. This documentation update did not
+rerun live service, monitoring, backup, or device checks.
 
 - The backend is self-hosted on the Windows PC and published through the permanent Cloudflare Tunnel at `https://api.cbcjournal.cc`.
 - MongoDB daily local backups are scheduled and tested.
@@ -16,66 +19,73 @@ Backend/security and synchronization work has since been implemented in reviewed
 slices. Source completion, production deployment, and device acceptance are
 separate milestones; the security/privacy release gates below are not waived.
 
-## Current handoff — 2026-12-22
+## Current handoff - 2026-12-28
 
-The user has explicitly prioritized **2027 journal data preparation** and deferred
-the full phone/emulator smoke test. Start with the updated
-[next-session prompt](./next-session-prompt.md), not another initial audit.
+2027 data preparation and the isolated import rehearsal are complete through
+backend implementation `f64cb15` on `dev`. Start with the updated
+[next-session prompt](./next-session-prompt.md) and
+[import plan/evidence](./2027-reading-plan-import.md).
 
-- Mobile `dev`: `f90c3e7`, including login-triggered sync, local draft/revision
-  protection, activity-day preservation, read-only editor/prefill fixes,
-  UID-scoped streak caching, and per-entry autosave timers.
-- Backend `dev`: `6017703`, including `0bd07ff` activity-day support and
-  journal-derived current streaks, historical-best preservation, and an
-  owner-scoped full journal snapshot endpoint.
-- The user chose **longest streak as a historical personal best**. Opening an
-  entry or a prefilled passage is not activity; a written title/body is.
-- Last implementation verification (2026-12-15): 79 mobile tests, 67 mocked
-  backend tests, six independent checks, and Android bundle export passed.
-  Lint had zero errors/12 existing warnings; 11 unrelated TypeScript diagnostics
-  remained. These are recorded results, not a new test run on 2026-12-22.
-- Earlier login/editor/offline CRUD smoke checks were user-confirmed. Full
-  acceptance of the latest derived-streak candidate is **not** complete and is
-  now explicitly deferred, along with the Windows Update restart test.
-- Read-only Git inspection on 2026-12-22 found mobile `dev` aligned with its
-  tracking ref; backend `dev` was two code commits ahead of its tracking ref.
-  Backend `main` and the selected runtime release still identify `25651a7`.
-  Runtime pointer: `20261206-185359-25651a7fd0bd`. This is not a live health check;
-  fetch/inspect again before a future release.
-- Backend `data/2027 Pages/` contains 19 user-owned, untracked source files
-  (7 `.xlsx`, 11 `.docx`, 1 `.jpg`). They have not been imported or staged.
-  Do not delete, relocate, publish, or ignore them just to make deployment pass.
+| Work | Recorded status |
+| --- | --- |
+| Daily readings | `data/2027.json`: 365 dates, 52 Sunday sermon markers |
+| Monthly themes | `data/2027-monthly-themes.json`: 12 themes; quarterly UI deferred |
+| Safe importer | Explicit targets/checksum, default dry run, insert-only apply guards |
+| Backend tests | 87 passed on 2026-12-28, including 20 new offline importer checks |
+| Real MongoDB rehearsal | First: 365 inserts; second: zero changes/365 skips |
+| Production 2027 data | Not imported; zero rows at the rehearsal verification |
+| Mobile 2027 dropdown/themes | Not implemented; Home/BRP still stop at 2026 |
+| Full product / Windows Update tests | Explicitly deferred |
 
-## Immediate priority: 2027 source inventory and data plan
+The test database `journal_brp_test_2027` is on the same local server as
+production and is now populated: 365 actual 2027 readings, three historical
+reading fixtures, one synthetic user/journal/version, and two completion
+fixtures. IDs, timestamps, completion references and a synthetic historical
+longest streak of 99 were preserved. Do not rerun empty-DB setup or clear it.
 
-Inspect the source files and map each to its intended dataset and app screen.
-Do not assume every printed page needs a new app feature or database collection.
-The BRP workbook, calendar, and Sunday layout require special attention, while
-leadership/directory/personal-information material needs a publication/privacy
-decision before any source content is committed or shown in the app.
+Production `journal` remained at 1,096 reading-plan rows and zero 2027 rows;
+before/after counts and the reading-plan digest matched. These are recorded
+rehearsal observations, not a new live health check or production approval.
 
-The current backend has `data/2024.json`, `2025.json`, and `2026.json`, but no
-`2027.json`. `ReadingPlanDay` has a unique `(year, month, date)` key;
-`ReadingCompletion.dayId` references its document ID. Preserve prior years and
-their IDs/completions. The current seed script loads `.env`, connects to MongoDB,
-and writes immediately; without a year argument it processes all year JSONs.
-Do not execute or import that script while inspecting data. Add a testable,
-explicit 2027-only dry-run/import path before proposing an authorized DB write.
+The revised source is the user-provided Downloads workbook, not the older BRP
+copy in `data/2027 Pages/`. April 30 was corrected to Ephesians 5:15-21. Monthly
+themes are in B3/E3/H3. All four quarterly headings changed, but they are kept
+separate from the daily-reading JSON. The original 19 files and historical
+`data/jsonEditor.js` remain user-owned/untracked; do not stage, move, publish,
+or hide them merely to satisfy deployment checks.
 
-Mobile Home and BRP year lists currently stop at 2026. Annual themes/markers,
-About/tutorial copy, year selection/defaults, and offline plan caching also need
-an impact review. Adding server rows alone will not enable 2027 in the app.
+The underlying sync candidate is unchanged: mobile `f90c3e7` and backend sync
+work from `6017703` preserve activity days, drafts, read-only views and historical
+longest streaks. Mobile's 79 tests, six independent checks, bundling and lint/TS
+baseline are still the recorded 2026-12-15 results, not newly rerun mobile checks.
+Full latest-candidate phone/emulator acceptance remains pending.
 
-The first deliverable is a source-to-screen/collection mapping, ambiguities,
-privacy findings, and a small implementation order. Validate proposed 2027
-calendar coverage (365 dates), month/day ordering, duplicates, Sundays/sermon
-markers, and scripture references against the actual source. Do not guess
-missing content or create fake user journals to populate the new year.
+The production runtime pointer was last inspected on 2026-12-22 as
+`20261206-185359-25651a7fd0bd` (older `25651a7` source). It was not rechecked or
+activated during this data/import work. Source completion, runtime deployment,
+production import and mobile release remain distinct.
 
-Full product smoke testing remains deferred, not cancelled. Focused extraction,
-import-idempotency, date-boundary, and data-validation tests are still required
-for the 2027 work. Production import and source deployment require separate,
-explicit authorization and a fresh backup/rollback plan.
+## Immediate priority: production-import readiness
+
+1. Create a fresh production backup and prove an isolated restore using
+   [backup/recovery](./backup-recovery.md); the historical drills are not a
+   fresh 2027 pre-import backup.
+2. Review the exact production dry run, source checksum and current baseline.
+   Expected change is 365 inserts, zero updates/deletions, and 1,461 total
+   reading-plan rows only if the verified baseline remains unchanged.
+3. Obtain separate explicit production-write approval, apply only the
+   reviewed 2027 rows, and verify IDs/references, source fidelity and no-op
+   rerun behavior. Per-run external manifests support scoped reconciliation;
+   no automatic rollback or deletion of pre-existing records is allowed.
+4. Enable the mobile 2027 year/title/monthly markers, hydration/defaults and
+   cache behavior in a separate slice. The existing reader drops the second
+   verse in the September 29 / December 16 comma-separated references and
+   needs a focused fix. Preserve previous years and current completion semantics.
+
+Follow the [import plan](./2027-reading-plan-import.md) for exact guards,
+commands, actual test results, fixture counts, and manifest paths. About/tutorial
+and directory publication/privacy decisions, quarterly UI, and the deferred
+product/Windows Update tests are not automatically resumed by this work.
 
 ## Confirmed product direction
 
@@ -223,7 +233,9 @@ Before production:
 
 ## Next-session handoff
 
-Start with [next-session-prompt.md](./next-session-prompt.md). Inspect the 2027
-sources and existing import/display paths first, then propose a scoped data plan.
-Do not automatically seed production, deploy the pending streak commits, or
-resume the deferred full smoke test.
+Start with [next-session-prompt.md](./next-session-prompt.md) and the completed
+[import rehearsal/remaining sequence](./2027-reading-plan-import.md).
+The next operational work is fresh backup/restore verification and a reviewed
+production dry run before separate write approval. Do not repeat the source
+inventory, recreate the populated test DB, deploy pending code, import
+production data, or resume deferred full smoke testing automatically.

@@ -2,6 +2,21 @@
 
 This project no longer depends on MongoDB Atlas for its primary database. The recovered data is hosted by the local MongoDB Windows service.
 
+## 2027 import preflight - 2026-12-28
+
+The 2027 importer and isolated test import are verified through `f64cb15`;
+production has not been imported. A fresh production backup and isolated
+restore verification for this 2027 write are still pending. The dated recovery
+drills below remain historical evidence, not a newly verified pre-import backup.
+
+Use a separately named restore-verification database, never `journal` or the
+already populated `journal_brp_test_2027` rehearsal database. The latter contains
+synthetic user fixtures and 365 imported 2027 readings plus three historical
+fixtures; it is not a production backup and must not be copied into production.
+Follow [the import sequence](./2027-reading-plan-import.md) for the exact
+baseline/dry-run/write-approval boundary. The manual encrypted MEGA workflow
+and deferred OneDrive automation remain unchanged.
+
 ## Current off-site backup choice
 
 The current low-cost operating plan is:

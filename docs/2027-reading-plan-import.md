@@ -1,5 +1,8 @@
 # 2027 reading plan import: review and execution sequence
 
+Verified implementation checkpoint: `f64cb15` on `dev`, 2026-12-28. Later
+handoff/documentation commits do not imply another import or runtime deployment.
+
 ## Scope and current status
 
 This plan covers the updated 2027 reading-plan JSON and the isolated import rehearsal. The production database must remain unchanged until the production write has its own explicit approval.
