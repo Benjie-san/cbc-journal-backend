@@ -51,7 +51,7 @@ function validateStreakBody(body) {
 function validateJournalBody(body, { requireBaseVersion = false } = {}) {
   if (!isPlainObject(body)) return "Request body must be an object";
 
-  for (const field of ["title", "scriptureRef", "clientId"]) {
+  for (const field of ["title", "scriptureRef", "passageRef", "clientId"]) {
     if (body[field] !== undefined && typeof body[field] !== "string") {
       return `${field} must be a string`;
     }

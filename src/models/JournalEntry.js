@@ -10,6 +10,10 @@ const journalEntrySchema = new mongoose.Schema(
 
         title: String,
         scriptureRef: String,
+        passageRef: {
+            type: String,
+            default: "",
+        },
         tags: {
             type: [String],
             default: [],

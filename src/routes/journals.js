@@ -58,6 +58,7 @@ router.post("/", async (req, res) => {
          ...(req.body.planDayKey !== undefined ? { planDayKey: req.body.planDayKey } : {}),
          title: req.body.title,
          scriptureRef: req.body.scriptureRef,
+         ...(req.body.passageRef !== undefined ? { passageRef: req.body.passageRef } : {}),
          content: req.body.content,
          tags: req.body.tags || [],
          clientId,
@@ -211,6 +212,7 @@ router.post("/:id/versions/:version/restore", async (req, res) => {
             $set: {
                title: snapshot.snapshot?.title ?? "",
                scriptureRef: snapshot.snapshot?.scriptureRef ?? "",
+               passageRef: snapshot.snapshot?.passageRef ?? entry.passageRef ?? "",
                content: snapshot.snapshot?.content ?? {
                   question: "",
                   observation: "",
@@ -240,6 +242,7 @@ function snapshotData(entry) {
    return {
       title: entry.title,
       scriptureRef: entry.scriptureRef,
+      passageRef: entry.passageRef ?? "",
       content: entry.content,
       tags: entry.tags,
    };
@@ -286,6 +289,7 @@ function conflictBody(entry) {
       serverEntry: {
          title: entry.title,
          scriptureRef: entry.scriptureRef,
+         passageRef: entry.passageRef ?? "",
          content: entry.content,
          tags: entry.tags,
          updatedAt: entry.updatedAt,
@@ -313,7 +317,7 @@ router.put("/:id", async (req, res) => {
       if (Object.prototype.hasOwnProperty.call(req.body, "planDayKey")) {
          return invalid(res, "planDayKey is immutable");
       }
-      const { content, title, scriptureRef, tags, baseVersion } = req.body;
+      const { content, title, scriptureRef, passageRef, tags, baseVersion } = req.body;
 
       const journal = await JournalEntry.findOne({
          _id: req.params.id,
@@ -353,6 +357,7 @@ router.put("/:id", async (req, res) => {
             $set: {
                title: title ?? journal.title,
                scriptureRef: scriptureRef ?? journal.scriptureRef,
+               passageRef: passageRef !== undefined ? passageRef : journal.passageRef,
                content: content ?? journal.content,
                tags: tags !== undefined ? tags : journal.tags,
                version: nextVersion,
