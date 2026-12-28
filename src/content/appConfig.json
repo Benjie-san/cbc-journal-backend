@@ -1,0 +1,83 @@
+{
+  "version": "2026-12-29.1",
+  "readingPlan": {
+    "years": [
+      2024,
+      2025,
+      2026,
+      2027
+    ],
+    "yearTitles": {
+      "2024": "SMART CHURCH",
+      "2025": "Strengthening Church Core Values & Ministries with Smarter Strategies for Growth & Lasting Impact",
+      "2026": "FROM SMARTER TO WISER - Revisiting the Christian Basics to Strengthen the Church and Its Ministries for God's Glory",
+      "2027": "SMARTER. WISER. PURER. - Pursuing Increasing Sanctification and Usefulness in the Church and Her Ministries for God's Glory"
+    },
+    "monthlyMarkers": {
+      "2024": {
+        "January": "SYSTEMS IMPROVEMENT",
+        "February": "SYSTEMS IMPROVEMENT",
+        "March": "MACRO-EVANGELISM",
+        "April": "MACRO-EVANGELISM",
+        "May": "ACCOUNT SETTLEMENT",
+        "June": "ACCOUNT SETTLEMENT",
+        "July": "RELATIONAL DISCIPLESHIP",
+        "August": "RELATIONAL DISCIPLESHIP",
+        "September": "TRAINING-CENTERED",
+        "October": "TRAINING-CENTERED",
+        "November": "CHURCH",
+        "December": "CHURCH"
+      },
+      "2025": {
+        "January": "TRAINING",
+        "February": "DISCIPLESHIP",
+        "March": "BIBLICAL",
+        "April": "THEOLOGICAL",
+        "May": "CONTEXTUAL",
+        "June": "MISSIONAL",
+        "July": "HOLISTIC",
+        "August": "REDEMPTIONAL",
+        "September": "INTENTIONAL",
+        "October": "OFFENSIVE",
+        "November": "IMMERSIONAL",
+        "December": "SMART CHRISTMAS"
+      },
+      "2026": {
+        "January": "Returning to First Love: Love for God",
+        "February": "Walking in God's Way: Obedience",
+        "March": "Grounded in Christ: Faithfulness to God",
+        "April": "Spiritual Rootedness: Wisdom",
+        "May": "Love in Action: Practical Love",
+        "June": "Integrity of the Heart: Honesty and Purity",
+        "July": "Repentance and Dependence on God: Humility",
+        "August": "Fear of the Lord: Reverence",
+        "September": "Guarding the Good Deposit: Discernment",
+        "October": "Walking the Path with Endurance: Perseverance",
+        "November": "Living Worthy of the Calling: Holiness",
+        "December": "Finishing the Race Well: Steadfastness"
+      },
+      "2027": {
+        "January": "PURITY OF THE HEART",
+        "February": "PURITY OF THE MIND",
+        "March": "PURITY OF INTENTIONS AND CONSCIENCE",
+        "April": "PURITY OF THE BODY",
+        "May": "PURITY OF SPEECH",
+        "June": "PURITY OF THE EYES",
+        "July": "PURITY OF LOVE AND RELATIONSHIPS",
+        "August": "PURITY OF FELLOWSHIP AND UNITY",
+        "September": "PURITY OF DEALINGS AND INTEGRITY",
+        "October": "PURITY OF DOCTRINE AND TEACHING",
+        "November": "PURITY OF SERVICE AND STEWARDSHIP",
+        "December": "PURITY OF WORSHIP"
+      }
+    }
+  },
+  "legal": {
+    "termsUrl": "https://docs.google.com/document/d/e/2PACX-1vS3HysRRoUx8PQHZOfmlB53dVtR3N_fgZVZyffwu7Z1xpNSTBjVa0-gAZre--ZRFinD3HW4CWw9sM3F/pub",
+    "privacyUrl": "https://docs.google.com/document/d/e/2PACX-1vRofzPRbnlf0IeXpO72xloSU52A8dSqs-gBpSMSrGv5K0tYiLAyIxJF2ILN0-dBmXzfSuFkMRNiuyy2/pub"
+  },
+  "support": {
+    "feedbackEmail": "dev.benjamin.perez@gmail.com",
+    "feedbackSubject": "CBC Journal Feedback"
+  }
+}

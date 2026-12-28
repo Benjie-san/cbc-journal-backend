@@ -8,6 +8,7 @@ const meRoutes = require("./routes/me");
 const journalRoutes = require("./routes/journals");
 const authRoutes = require("./routes/auth");
 const readingPlanRoutes = require("./routes/readingPlan");
+const contentRoutes = require("./routes/content");
 const { apiLimiter, authLimiter } = require("./middleware/rateLimit");
 const { loadConfig } = require("./config");
 
@@ -73,6 +74,7 @@ function createApp(options = {}) {
   app.use("/journals", apiLimiter, journalRoutes);
   app.use("/auth", authLimiter, authRoutes);
   app.use("/reading-plan", apiLimiter, readingPlanRoutes);
+  app.use("/content", apiLimiter, contentRoutes);
 
   // Keep all unknown routes JSON, including routes that never reached a router.
   app.use((req, res) => {
