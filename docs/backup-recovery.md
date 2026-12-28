@@ -2,13 +2,17 @@
 
 This project no longer depends on MongoDB Atlas for its primary database. The recovered data is hosted by the local MongoDB Windows service.
 
-## 2027 import preflight - 2026-12-28
+## 2027 import preflight and completion - 2026-12-28
 
-The 2027 importer and isolated test import are verified through `f64cb15`;
-production has not been imported. A fresh production backup, isolated restore
-verification, and read-only production dry run were completed on 2026-12-28.
-Separate explicit operator approval is still required before applying the 2027
-write to `journal`.
+The 2027 importer and isolated test import are verified through `f64cb15`.
+A fresh production backup, isolated restore verification, and read-only
+production dry run were completed on 2026-12-28 (committed at `104bb8b`).
+Later the same day, under separate explicit authorization, the 2027-only
+additive production import (`365` inserts to `journal.readingplandays`, total
+now `1,461`) and Step 6 verification passed, and
+`journal_restore_verify_20261228_212007` was dropped. See
+[the import sequence](./2027-reading-plan-import.md) for the apply manifest
+and post-import evidence.
 
 Fresh pre-import backup and isolated restore verification:
 
@@ -39,9 +43,11 @@ Normalized index metadata (`name`, `key`, `unique`, `sparse`,
 five collections. Neither `journal` nor the populated rehearsal database
 `journal_brp_test_2027` was modified (confirmed by matching snapshots).
 
-Retention notice: `journal_restore_verify_20261228_212007` was intentionally
-**retained (not dropped)** pending separately reviewed cleanup authorization.
-Do not reuse it as a future restore target or copy it into production.
+Cleanup status: after the separately authorized 2027 production apply and
+Step 6 verification passed on 2026-12-28, `journal_restore_verify_20261228_212007`
+was dropped under explicit authorization (`2026-12-28T14:27:39.435Z`).
+Remaining databases are `admin`, `config`, `journal`, `journal_brp_test_2027`,
+and `local`. Do not copy `journal_brp_test_2027` into production.
 
 The dated recovery drills below remain historical evidence. The populated
 `journal_brp_test_2027` rehearsal database contains synthetic user fixtures and

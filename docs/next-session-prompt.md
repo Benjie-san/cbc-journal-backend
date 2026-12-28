@@ -1,12 +1,11 @@
-# Next-session handoff: 2027 production-import approval
+# Next-session handoff: mobile 2027 BRP integration
 
 Updated: 2026-12-28. Copy the prompt below into the new conversation.
 
 ```text
-Continue CBC Journal from the completed fresh backup/restore verification and
-read-only production dry run. Keep the work practical and small. Do not restart
-the source inventory, recreate the populated test database, or drop the
-retained verification database without separate authorization.
+Continue CBC Journal from the completed 2027 production reading-plan import.
+Keep the work practical and small. Do not restart the source inventory,
+re-import 2027 into production, or recreate/clear the populated test database.
 
 Workspace:
 - Backend: C:\Users\zerep\OneDrive\Desktop\PROJECTS\journal-backend
@@ -72,24 +71,28 @@ Completed checks and isolated database state (2026-12-28):
   contains rehearsal-report.json, first-import.jsonl, second-import.jsonl,
   and captured CLI reports. Temp evidence can expire; absence is not a reason
   to overwrite/recreate the populated test DB.
-- Fresh production backup, isolated restore verification, and read-only
-  production dry run completed on 2026-12-28:
+- Pre-import backup verification, production 2027 apply, Step 6 verification,
+  and cleanup of the temporary restore-verification DB completed on 2026-12-28:
+  - Pre-import docs commit: 104bb8b on backend dev (unpushed).
   - Archive: C:\Users\zerep\MongoBackups\Journal\journal-2026-12-28_21-20-07.archive.gz
     (273,933 bytes), sidecar verified, SHA-256:
     9BC4666F3EC31F12EDCFEA9C60535643FCFE4A306E39289BAFC6412F8BA1A5DE
-  - Restored into new isolated DB journal_restore_verify_20261228_212007
-    (2,023 docs restored, 0 failures). Counts, _id-set digests, canonical BSON
-    digests, and all 24 indexes matched exactly across pre-backup journal,
-    restored DB, and post-restore journal. Zero concurrent app activity during
-    the snapshot window. This verification DB is RETAINED (not dropped) pending
-    separate reviewed cleanup authorization; do not reuse or drop it unapproved.
-  - Read-only production dry run against journal.readingplandays returned
-    rows:365, plannedInserts:365, skipped:0, inserted:0, modified:0.
-    Production counts remained unchanged: users 21, journalentries 420,
-    journalversions 486, readingplandays 1,096 (2024:366, 2025:365, 2026:365,
-    2027:0), readingcompletions 0. Expected post-apply reading-plan total is
-    1,461 only if baseline remains unchanged.
+  - Restored into journal_restore_verify_20261228_212007 (2,023 docs restored,
+    0 failures; exact _id, canonical BSON, and 24-index parity), then dropped
+    under separate explicit authorization after post-apply verification.
+  - Production apply manifest:
+    C:\Users\zerep\MongoBackups\Journal\manifests\2027-production-apply-2026-12-28_22-27-04.jsonl
+    (32,919 bytes, runId f885aedd-0acf-4e39-a07f-4bb2a5c60208, SHA-256:
+    8BCD048671423AC97360EFEE2603F8FF3B0B5FF72896A6C41ADF84CE5E66F563).
+  - Production journal.readingplandays is now 1,461 rows (2024:366, 2025:365,
+    2026:365, 2027:365; zero string "2027" rows). All 365 stored 2027 rows,
+    52 Sunday markers, April 30 reading (Ephesians 5:15–21, U+2013 en-dash),
+    and 365 manifest _id mappings matched with 0 mismatches. Prior-year
+    (2024-2026) digests, all 24 indexes, and protected collections (users 21,
+    journalentries 420, journalversions 486, readingcompletions 0) were unchanged.
+    Follow-up dry run returned plannedInserts:0, skipped:365 with zero drift.
   - Populated test DB journal_brp_test_2027 remained completely unchanged.
+  - Remaining databases: admin, config, journal, journal_brp_test_2027, local.
 - Mobile's last recorded verification is still 2026-12-15: 79 mobile tests,
   six independent checks, Android bundling, lint with zero errors/12 existing
   warnings, and 11 unrelated TypeScript diagnostics. These were not rerun for
@@ -114,24 +117,17 @@ Importer behavior:
 - The dry run checks the target year, not the whole production baseline.
 
 Next remaining sequence:
-1. Obtain separate explicit approval naming production database journal and
-   authorizing the 2027-only additive write (365 inserts, zero updates/deletions,
-   expected total 1,461). Fresh backup/restore verification and the read-only
-   production dry run are already completed (see docs/2027-reading-plan-import.md
-   and docs/backup-recovery.md).
-2. Immediately before applying, reconfirm the baseline (1,096 reading-plan rows,
-   zero 2027 rows), source SHA-256, and fresh dry-run count. Then apply with
-   --apply --confirm-database journal --allow-production --expect-inserts 365
-   --manifest <new-external-path.jsonl> and verify every date/reading, 52 Sunday
-   markers, IDs/references, and a zero-change rerun.
-3. Separately authorize cleanup of the retained verification DB
-   journal_restore_verify_20261228_212007 when ready. Do not drop databases
-   without separate reviewed authorization.
-4. Separately enable 2027 in mobile Home/BRP, title/monthly markers,
-   hydration/defaults and offline caching while keeping previous years usable.
-   The two comma-separated passages (September 29 and December 16) still
-   need the reader fix. Existing passage-based completion matching is unchanged.
-   Adding server data alone will not add 2027 to the current dropdown.
+1. Enable 2027 in mobile (journal repo, dev branch) in a focused slice:
+   Home/BRP year dropdown, annual title (PURER) and 12 monthly themes from
+   data/2027-monthly-themes.json, hydration/defaults, and offline caching while
+   keeping 2024-2026 usable. Fix the existing reader dropping the second verse
+   in comma-separated passages (September 29 and December 16). Keep existing
+   passage-based completion matching unchanged.
+2. Keep backend deployment, push, branch promotion, quarterly UI, full
+   phone/emulator smoke testing, and Windows Update restart testing separate
+   until explicitly requested. Do not re-run the 2027 production apply; if
+   checked again, only a read-only dry run (expected plannedInserts:0,
+   skipped:365) is needed.
 
 Limits and preservation:
 - Full product phone/emulator smoke testing and Windows Update restart

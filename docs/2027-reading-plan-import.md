@@ -23,15 +23,15 @@ Preflight production counts reported for `journal.readingplandays` are 2024: 366
 2. **Completed: prove behavior in isolation.** Use a dedicated local test database only. Run the import twice and verify the second run makes no changes. Confirm existing document IDs remain stable and existing ReadingCompletion references, journals, versions, and streak data remain untouched. Exercise conflict handling and failure cases with disposable test data.
 3. **Completed (2026-12-28): prove backup recovery.** Create a fresh production backup with a checksum and restore it into a separately named, isolated verification database. Verify document counts, identities, canonical document digests, and indexes against the captured backup baseline. Do not restore into production or into the empty import-rehearsal database. Keep the manual encrypted MEGA workflow unchanged. Backup verification handles private data; do not place archive contents or credentials in Git or chat.
 4. **Completed (2026-12-28): review the exact production dry run.** Reconfirm `127.0.0.1:27017`, database `journal`, collection `readingplandays`, 2024-2027 counts, source checksum, proposed inserts/skips/conflicts, and expected before/after totals. The input checksum must match the reviewed annual JSON above. The current expected change is 365 inserts, zero updates/deletions, and a total of 1,461 reading-plan rows. Recheck immediately before applying; any unexpected database or file change stops the operation. Record the run's proposed new IDs and rollback information before writes.
-5. **Get separate approval and apply the reviewed production import.** Approval must name the production database and authorize a 2027-only write. Only then apply the reviewed missing-row inserts to `journal.readingplandays`. No approval for this plan, test setup, or dry run authorizes a production mutation.
-6. **Verify and scope rollback.** Check all 365 date/reading pairs against the reviewed JSON, 52 Sunday sermon-note markers, unique year/month/date keys, and stable previous-year IDs and completion references. Verify a subsequent production dry run reports zero changes. The importer must never write user journals, versions, users/streaks, or completions; test this with synthetic fixtures. Account for legitimate concurrent app activity when comparing protected collection counts. Roll back only IDs actually inserted by that specific run, and only after confirming no completion references them and the records still match this run. Do not delete or rewrite pre-existing rows or restore a whole production database for this additive import.
+5. **Completed (2026-12-28): get separate approval and apply the reviewed production import.** Approval must name the production database and authorize a 2027-only write. Only then apply the reviewed missing-row inserts to `journal.readingplandays`. No approval for this plan, test setup, or dry run authorizes a production mutation.
+6. **Completed (2026-12-28): verify and scope rollback.** Check all 365 date/reading pairs against the reviewed JSON, 52 Sunday sermon-note markers, unique year/month/date keys, and stable previous-year IDs and completion references. Verify a subsequent production dry run reports zero changes. The importer must never write user journals, versions, users/streaks, or completions; test this with synthetic fixtures. Account for legitimate concurrent app activity when comparing protected collection counts. Roll back only IDs actually inserted by that specific run, and only after confirming no completion references them and the records still match this run. Do not delete or rewrite pre-existing rows or restore a whole production database for this additive import.
 
 ## Separate work and deferred checks
 
 - Runtime deployment and mobile 2027 year selection/UI are separate workstreams.
 - Quarterly themes are deferred. Monthly themes are maintained in a separate JSON file and are not added to the annual JSON or imported as reading-plan rows.
 - Full product smoke testing and the Windows Update restart test remain deferred.
-- Importer implementation, isolated rehearsal, fresh production backup/restore verification, and read-only production dry run are complete. Separate explicit production approval and the production import remain pending.
+- Importer implementation, isolated rehearsal, fresh production backup/restore verification, read-only dry run, explicitly approved production 2027 import, Step 6 verification, and authorized cleanup of `journal_restore_verify_20261228_212007` are complete.
 
 ## Test database setup
 
@@ -223,24 +223,62 @@ Verified production baseline and proposed effect:
 - Proposed change: `365` inserts, `0` updates, `0` deletions. Resulting total if approved on an unchanged baseline: `1,461`.
 - Post-dry-run read-only verification (`2026-12-28T13:20:32.638Z`) confirmed all collections in `journal` and `journal_brp_test_2027` were completely unchanged.
 
-### Remaining approval requirements before stopping boundary
+### Status after production apply (2026-12-28)
 
-Production apply has **not** been executed. Before any production write or
-cleanup:
+The pre-import section above records the verified baseline committed at
+`104bb8b`. Explicit approval for both the 2027-only additive write to `journal`
+and the cleanup drop of `journal_restore_verify_20261228_212007` was then
+granted; completed results are recorded immediately below.
 
-1. Obtain separate explicit human approval naming database `journal` and
-   authorizing a 2027-only additive write using `--apply`,
-   `--confirm-database journal`, `--allow-production`, `--expect-inserts 365`,
-   and a new external `--manifest <path.jsonl>` outside the repository.
-2. Immediately before applying, reconfirm the live `journal.readingplandays`
-   baseline (`1,096` rows, zero 2027 rows), source SHA-256, and fresh dry-run
-   count; stop on any drift or conflict.
-3. After an approved apply, execute step 6 verification (all 365 date/reading
-   pairs, 52 Sunday markers, unique keys, preserved IDs/references, and a
-   zero-change rerun).
-4. Obtain separate reviewed authorization before dropping the retained
-   verification database `journal_restore_verify_20261228_212007`.
+## Completed production 2027 import and verification: 2026-12-28
 
-No production apply, deployment, restart, branch promotion, push, or database
-drop was performed. Mobile 2027 availability, quarterly UI, full product smoke
-testing, and Windows Update restart testing remain separate/deferred.
+Following separate explicit user approval naming production database `journal`
+(365-row 2027-only additive write) and separately authorizing cleanup of only
+`journal_restore_verify_20261228_212007`, the import and Step 6 verification
+completed cleanly.
+
+### Immediate pre-apply recheck and apply run
+
+- Pre-apply input SHA-256 re-verified: `7BC6E9674EF9BAFCF3CC5ED7133BC9AB70E86B239FCFE0FF69483A7A7F34ACE4`
+- Pre-apply snapshot (`2026-12-28T14:27:03.934Z`): `journal.readingplandays` at `1,096` rows (`2024: 366`, `2025: 365`, `2026: 365`, zero 2027 rows), `_id` digest `E42C3707C1E281A73564B3F3884A0E854FE7C81D6A428C9ABA2088A380318CE3`, canonical BSON digest `DF8B24EA8AE7C770718F6AD287B823A410C77BBAEA8AA0234A1DEDD84B6EB234`.
+- Immediate pre-apply dry run: exit `0`, `plannedInserts: 365`, `skipped: 0`, `inserted: 0`, `modified: 0`.
+- External manifest: `C:\Users\zerep\MongoBackups\Journal\manifests\2027-production-apply-2026-12-28_22-27-04.jsonl` (`32,919` bytes, SHA-256 `8BCD048671423AC97360EFEE2603F8FF3B0B5FF72896A6C41ADF84CE5E66F563`, run ID `f885aedd-0acf-4e39-a07f-4bb2a5c60208`). Contains `prepared` (`365` candidates at `2026-12-28T14:27:05.365Z`) and `complete` (`365` `insertedIds` at `2026-12-28T14:27:05.582Z`).
+
+Apply command run from `C:\Users\zerep\OneDrive\Desktop\PROJECTS\journal-backend`:
+
+```powershell
+node scripts/seedReadingPlan.js --year 2027 --file data/2027.json --sha256 7BC6E9674EF9BAFCF3CC5ED7133BC9AB70E86B239FCFE0FF69483A7A7F34ACE4 --uri mongodb://127.0.0.1:27017 --database journal --apply --confirm-database journal --allow-production --expect-inserts 365 --manifest C:\Users\zerep\MongoBackups\Journal\manifests\2027-production-apply-2026-12-28_22-27-04.jsonl
+```
+
+Reported JSON output (exit code `0`): `mode: "apply"`, `rows: 365`, `plannedInserts: 365`, `skipped: 0`, `inserted: 365`, `modified: 0`.
+
+### Step 6 verification and zero-change rerun
+
+Post-apply snapshot (`2026-12-28T14:27:19.234Z`):
+
+- `journal.readingplandays` total: **`1,461`** (`2024: 366`, `2025: 365`, `2026: 365`, `2027: 365`; zero string-typed `"2027"` rows).
+- Post-apply `readingplandays` digests: `_id` SHA-256 `0C79BB32ABD117576F60CDF66EA834167847DA14BD5815E7FA5B3897ECCA15BD`, canonical BSON SHA-256 `8EAED7C918FACE5F20D7AA92EF14974F5089D740E1DD7419653FB2CC49070AC8`.
+- Source fidelity: all `365` stored 2027 rows matched `validatePlan(data/2027.json, 2027)` with `0` mismatches, `365` unique `(year, month, date)` keys, `52` Sunday `Sermon Notes` markers (`isSermonNotes: true`), `313` scripture readings, and April 30 verified as `Ephesians 5:15–21` (matching `U+2013` en-dash in `data/2027.json`).
+- Manifest `_id` parity: sorted `365` prepared candidate IDs == sorted `365` completed `insertedIds` == sorted `365` stored 2027 `_id`s.
+- Prior-year preservation: `{ year: { $ne: 2027 } }` (`1,096` rows) matched the pre-apply `readingplandays` `_id`-set and canonical BSON digests identically.
+- Indexes: all `24` normalized indexes across all five `journal` collections matched pre-apply.
+- Protected collections (zero concurrent app activity occurred): `users` (`21`), `journalentries` (`420`), `journalversions` (`486`), and `readingcompletions` (`0`, `0` broken references) matched pre-apply counts, `_id` digests, canonical BSON digests, and indexes identically.
+- Rehearsal DB `journal_brp_test_2027` remained completely unchanged (`users: 1`, `journalentries: 1`, `journalversions: 1`, `readingplandays: 368`, `readingcompletions: 2`).
+- Follow-up read-only dry run (`--dry-run`): exit `0`, `plannedInserts: 0`, `skipped: 365`, `inserted: 0`, `modified: 0`. Post-rerun snapshot (`2026-12-28T14:27:28.277Z`) confirmed zero digest or document drift across `journal` and `journal_brp_test_2027`.
+
+### Authorized cleanup of verification database
+
+At `2026-12-28T14:27:39.435Z`, only `journal_restore_verify_20261228_212007`
+was dropped (`dropped: true`). `listDatabases` confirmed remaining databases are
+`["admin", "config", "journal", "journal_brp_test_2027", "local"]`, with
+`journal.readingplandays` still at `1,461` (`2024: 366`, `2025: 365`, `2026: 365`,
+`2027: 365`) and `journal_brp_test_2027` unchanged (`1, 1, 1, 368, 2`).
+
+### Remaining separate work
+
+No push, branch promotion, deployment, service/task restart, or mobile code
+change was performed. Mobile 2027 integration (Home/BRP year dropdown, annual
+title/monthly themes, hydration/defaults, offline caching, and the
+comma-separated passage fix for September 29 and December 16), quarterly UI,
+full product smoke testing, and Windows Update restart testing remain
+separate/deferred.

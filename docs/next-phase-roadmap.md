@@ -33,9 +33,9 @@ backend implementation `f64cb15` on `dev`. Start with the updated
 | Safe importer | Explicit targets/checksum, default dry run, insert-only apply guards |
 | Backend tests | 87 passed on 2026-12-28, including 20 new offline importer checks |
 | Real MongoDB rehearsal | First: 365 inserts; second: zero changes/365 skips |
-| Fresh backup & restore verify | Passed 2026-12-28 (`journal_restore_verify_20261228_212007`, 2,023 docs, retained) |
-| Production dry run | Passed 2026-12-28 (read-only: 365 inserts, 0 skips/updates/deletes) |
-| Production 2027 data | Not imported; zero rows after dry run (1,096 total) |
+| Fresh backup & restore verify | Passed 2026-12-28 (2,023 docs verified; temp verify DB dropped under auth) |
+| Production dry run & apply | Completed 2026-12-28 (`365` inserted, `0` modified/skipped; rerun `0`/`365`) |
+| Production 2027 data | Imported (`1,461` total: `2024:366`, `2025:365`, `2026:365`, `2027:365`) |
 | Mobile 2027 dropdown/themes | Not implemented; Home/BRP still stop at 2026 |
 | Full product / Windows Update tests | Explicitly deferred |
 
@@ -67,24 +67,21 @@ The production runtime pointer was last inspected on 2026-12-22 as
 activated during this data/import work. Source completion, runtime deployment,
 production import and mobile release remain distinct.
 
-## Immediate priority: production-import readiness
+## Immediate priority: post-import mobile 2027 integration
 
 1. Completed 2026-12-28: created fresh production backup
-   `journal-2026-12-28_21-20-07.archive.gz` (`273,933` bytes, checksum verified)
-   and proved an isolated restore into `journal_restore_verify_20261228_212007`
-   (`2,023` docs, zero failures, exact `_id`/canonical BSON/index parity, zero
-   concurrent app activity). Verification DB is retained pending separate
-   cleanup authorization. See [backup/recovery](./backup-recovery.md).
-2. Completed 2026-12-28: reviewed read-only production dry run against
-   `journal.readingplandays` with reviewed source SHA-256. Proposed change:
-   `365` inserts, zero updates/deletions, expected total `1,461` if baseline
-   remains `1,096` with zero 2027 rows. Zero writes occurred.
-3. Obtain separate explicit production-write approval naming `journal`,
-   reconfirm baseline/dry run immediately before writing, apply only the
-   reviewed 2027 rows, and verify IDs/references, source fidelity, and no-op
-   rerun behavior. Per-run external manifests support scoped reconciliation;
-   no automatic rollback or deletion of pre-existing records is allowed.
-4. Enable the mobile 2027 year/title/monthly markers, hydration/defaults and
+   `journal-2026-12-28_21-20-07.archive.gz` (`273,933` bytes, checksum verified),
+   proved an isolated restore (`2,023` docs, zero failures, exact `_id`/canonical
+   BSON/24-index parity, zero concurrent app activity), and dropped
+   `journal_restore_verify_20261228_212007` under separate authorization after
+   production verification. See [backup/recovery](./backup-recovery.md).
+2. Completed 2026-12-28: reviewed read-only production dry run, obtained
+   separate explicit approval for `journal`, applied 365 2027-only rows
+   (`manifest`: `2027-production-apply-2026-12-28_22-27-04.jsonl`), verified
+   365/365 source fidelity, 52 Sunday markers, manifest `_id` parity, unchanged
+   2024–2026/protected digests, and a zero-change rerun (`plannedInserts: 0`,
+   `skipped: 365`). Total `journal.readingplandays` is now `1,461`.
+3. Enable the mobile 2027 year/title/monthly markers, hydration/defaults and
    cache behavior in a separate slice. The existing reader drops the second
    verse in the September 29 / December 16 comma-separated references and
    needs a focused fix. Preserve previous years and current completion semantics.
