@@ -2,11 +2,18 @@ const User = require("../models/User");
 const JournalEntry = require("../models/JournalEntry");
 const JournalVersion = require("../models/JournalVersion");
 const ReadingCompletion = require("../models/ReadingCompletion");
+const PushSubscription = require("../models/PushSubscription");
 
 const FIREBASE_USER_NOT_FOUND = "auth/user-not-found";
 
 function defaultDependencies() {
-  return { User, JournalEntry, JournalVersion, ReadingCompletion };
+  return {
+    User,
+    JournalEntry,
+    JournalVersion,
+    ReadingCompletion,
+    PushSubscription,
+  };
 }
 
 /**
@@ -17,8 +24,13 @@ function defaultDependencies() {
  * earlier operation fails, and a missing Firebase user is safe to retry.
  */
 async function deleteAccount({ userId, firebaseAuth, models = defaultDependencies() }) {
-  const { User: UserModel, JournalEntry: JournalEntryModel,
-    JournalVersion: JournalVersionModel, ReadingCompletion: ReadingCompletionModel } = models;
+  const {
+    User: UserModel,
+    JournalEntry: JournalEntryModel,
+    JournalVersion: JournalVersionModel,
+    ReadingCompletion: ReadingCompletionModel,
+    PushSubscription: PushSubscriptionModel,
+  } = models;
 
   const user = await UserModel.findById(userId);
   if (!user) {
@@ -35,6 +47,7 @@ async function deleteAccount({ userId, firebaseAuth, models = defaultDependencie
   }
 
   await ReadingCompletionModel.deleteMany({ userId });
+  await PushSubscriptionModel?.deleteMany?.({ userId });
   await JournalEntryModel.deleteMany({ userId });
 
   try {

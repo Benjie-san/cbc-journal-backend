@@ -10,11 +10,13 @@ const authRoutes = require("./routes/auth");
 const readingPlanRoutes = require("./routes/readingPlan");
 const contentRoutes = require("./routes/content");
 const { createBibleRouter } = require("./routes/bible");
+const { createPushRouter } = require("./routes/push");
 const { createEsvService } = require("./services/esvService");
+const { createPushService } = require("./services/pushService");
 const { apiLimiter, authLimiter } = require("./middleware/rateLimit");
 const { loadConfig } = require("./config");
 
-const PRIVATE_PATHS = ["/auth", "/bible", "/me", "/journals", "/reading-plan"];
+const PRIVATE_PATHS = ["/auth", "/bible", "/me", "/journals", "/push", "/reading-plan"];
 
 function isPrivatePath(path) {
   return PRIVATE_PATHS.some(
@@ -41,6 +43,13 @@ function createApp(options = {}) {
   const readyCheck = options.readyCheck || pingDB;
   const esvService =
     options.esvService || createEsvService({ apiKey: config.esvApiKey });
+  const pushService =
+    options.pushService ||
+    createPushService({
+      vapidPublicKey: config.vapidPublicKey,
+      vapidPrivateKey: config.vapidPrivateKey,
+      vapidSubject: config.vapidSubject,
+    });
 
   app.set("trust proxy", 1);
   app.use(helmet());
@@ -79,6 +88,7 @@ function createApp(options = {}) {
   app.use("/auth", authLimiter, authRoutes);
   app.use("/reading-plan", apiLimiter, readingPlanRoutes);
   app.use("/bible", apiLimiter, createBibleRouter({ esvService }));
+  app.use("/push", apiLimiter, createPushRouter({ pushService }));
   app.use("/content", apiLimiter, contentRoutes);
 
   // Keep all unknown routes JSON, including routes that never reached a router.

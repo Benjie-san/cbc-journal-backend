@@ -70,6 +70,12 @@ function loadConfig(env = process.env, { requireSecrets = false } = {}) {
     mongodbUri,
     jwtSecret,
     esvApiKey: String(env.ESV_API_KEY || "").trim(),
+    vapidPublicKey: String(env.VAPID_PUBLIC_KEY || "").trim(),
+    vapidPrivateKey: String(env.VAPID_PRIVATE_KEY || "").trim(),
+    vapidSubject:
+      String(env.VAPID_SUBJECT || "").trim() ||
+      "mailto:dev.benjamin.perez@gmail.com",
+    pushSchedulerEnabled: env.PUSH_SCHEDULER_ENABLED !== "false",
     port: parsePort(env.PORT),
     jsonBodyLimit,
     bodyLimit: jsonBodyLimit,

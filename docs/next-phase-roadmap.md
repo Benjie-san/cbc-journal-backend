@@ -1,6 +1,6 @@
 # CBC Journal Next-Phase Roadmap
 
-Last updated: 2026-12-29
+Last updated: 2026-12-30
 
 The database recovery, self-hosted backend, Cloudflare Tunnel, Google Play closed-testing release, login, and synchronization milestone is complete. The next phase should prioritize data safety and correctness before adding more clients and features.
 
@@ -19,12 +19,16 @@ Backend/security and synchronization work has since been implemented in reviewed
 slices. Source completion, production deployment, and device acceptance are
 separate milestones; the security/privacy release gates below are not waived.
 
-## Current handoff - 2026-12-29
+## Current handoff - 2026-12-30
 
-The 2027 reading plan import, backend production deployment, and Play Store
-Open Testing `v1.1.0` (`versionCode 12`) release are complete. Mobile `dev` is
-now progressing on UI Overhaul & Modularization targeting `v1.2.0` while
-keeping `main` (`v1.1.0`) stable. Start with the updated
+The 2027 reading plan import, Play Store Open Testing `v1.1.0` (`versionCode 12`),
+UI Overhaul & Modularization Phases 1–4, backend dynamic content endpoints,
+private local daily reminders, and the **ESV Bible proxy & auto-open reader**
+are now implemented. The ESV backend proxy is live on production
+(`20261230-021438-ac1c9e1cf84a`) and smoke-tested with the mobile app. Only the
+ESV About copyright update (`about.json` / `content.test.js` on backend) and
+mobile ESV/auto-open/About fallback edits remain uncommitted before the
+`v1.2.0` release verification. Start with the updated
 [next-session prompt](./next-session-prompt.md) and
 [mobile-sync-draft-safety.md](../../journal/docs/mobile-sync-draft-safety.md).
 
@@ -34,9 +38,15 @@ keeping `main` (`v1.1.0`) stable. Start with the updated
 | Production 2027 import | Completed 2026-12-28 (`1,461` total: `2024:366`, `2025:365`, `2026:365`, `2027:365`) |
 | Fresh backup & restore verify | Passed 2026-12-28 (2,023 docs verified; temp verify DB dropped under auth) |
 | Backend `planDayKey` & `passageRef` | `d62f8f8` on `dev` & `main` (`c443a4c`, `ee4431a`; **95/95** backend tests passed) |
-| Backend live production deploy | **`20261229-005615-d62f8f80d92c`** (2026-12-29; `/health`, `/ready`, public `/health` 200 OK) |
+| Backend content endpoints & 2027 pages | `d087aa6`, `52b9ff2` (`/content/config`, `/content/pages/{about,tutorial}`) |
+| Backend ESV proxy (`GET /bible/esv`) | `ac1c9e1` on `dev` & `main` (**106/106** tests passed; LRU cache ≤ 250 verses, safe `429`/`503` mapping) |
+| Backend live production deploy | **`20261230-021438-ac1c9e1cf84a`** (2026-12-30; `ESV_API_KEY` provisioned in `C:\ProgramData\CBCJournal\config\backend.env`; `/bible/esv` returned `401 Missing token` unauthenticated and fetched live ESV passages in app smoke test) |
+| Backend About ESV attribution | Uncommitted (`src/content/about.json` `2026-12-30.2`, `content.test.js`; **106/106** tests passed) — deploy pending |
 | Play Store `v1.1.0` (`12`) | Published 2026-12-29 (Open testing, mobile `main` `40534cf`); verified on real phone |
-| UI Overhaul Phase 1 (`v1.2.0`) | Mobile `dev` `9ebd73e` (**91/91** tests, `0` lint errors, `0` new TS diagnostics, Android export passed) |
+| UI Overhaul Phases 1–4 (`v1.2.0`) | Mobile `dev`: `9ebd73e` (Phase 1), `c403cb4` (Phase 2), `eb26ae5` (Phase 3), `a6d3d4c` (Phase 4), `e7b1dbe` (dark mode polish) |
+| Dynamic content & offline fallback | Mobile `dev`: `9165479`, `40e3353`, `af94bca` |
+| Private local daily reminders | Mobile `dev`: `011796b` (`tests/reminderStore.test.cjs`, `expo-notifications`) |
+| Mobile ESV reader, auto-open & About credit | Uncommitted on mobile `dev` (**105/105** tests passed; auto-open panel, `"Enter Scripture"` fix, ESV default with ASV fallback, Crossway attribution link, `defaultContent.ts` sync) |
 | Quarterly UI / Windows Update tests | Explicitly deferred |
 
 The test database `journal_brp_test_2027` remains populated and untouched;
@@ -44,26 +54,25 @@ do not recreate or clear it. The original 19 files in `data/2027 Pages/` and
 historical `data/jsonEditor.js` remain user-owned/untracked; do not stage, move,
 publish, or hide them.
 
-## Immediate priority: UI overhaul & modularization (Phase 2+ on mobile `dev`)
+## Immediate priority: Commit ESV/About updates & verify `v1.2.0` release
 
 1. **Completed (`v1.1.0` live baseline)**:
    - Production 2027 import verified and complete (`1,461` rows in `journal`).
-   - Backend deployed from `main` `d62f8f8` as `20261229-005615-d62f8f80d92c`.
    - Mobile `v1.1.0` (`versionCode 12`, `main` `40534cf`) published to Play Store
      Open Testing and confirmed live on a real phone update (including Sermon
      Notes `passageRef` cloud save).
-2. **Completed on mobile `dev` (`9ebd73e`, Phase 1 for `v1.2.0`)**:
-   - Design tokens and theme helpers in `src/theme.ts` and shared primitives in
-     `src/components/ui/` (`Card`, `Chip`, `AppModal`, `ScreenHeader`,
-     `EntryCard`).
-   - Adopted in `ConfirmModal.tsx`, `NoticeModal.tsx`, `app/(tabs)/index.tsx`,
-     and `app/(tabs)/search.tsx`.
-3. **Next phases on mobile `dev` (`v1.2.0`)**:
-   - Phase 2: Home (`app/(tabs)/index.tsx`) & BRP (`app/(tabs)/brp.tsx`)
-     modularization.
-   - Phase 3: `app/journal/editor.tsx` split (preserve draft-safety invariants
-     and register extracted modules in `tests/journalEditor.behavior.test.cjs`).
-   - Phase 4: Settings, Trash, Profile, and Auth polish.
+2. **Completed on `dev` / live backend (`2026-12-30`)**:
+   - UI Overhaul & Modularization Phases 1–4 + dark mode refinement (`9ebd73e`–`e7b1dbe`).
+   - Backend dynamic content endpoints & 2027 About/Tutorial pages (`d087aa6`, `52b9ff2`; mobile `9165479`–`af94bca`).
+   - Private local daily reminders on mobile `dev` (`011796b`).
+   - Backend ESV proxy `GET /bible/esv` (`ac1c9e1`) deployed live as **`20261230-021438-ac1c9e1cf84a`** with `ESV_API_KEY` provisioned in production config; live ESV fetch smoke-tested successfully.
+   - Mobile Journal Editor updates (auto-open Bible panel, `"Enter Scripture"` Sermon Notes placeholder, ESV default with automatic ASV fallback on `429`/`503`/offline, in-panel Crossway attribution link) and About copyright credit (`about.json` `2026-12-30.2` + `defaultContent.ts`) implemented and passing unit tests (**106/106** backend, **105/105** mobile).
+3. **Next actions before `v1.2.0` promotion**:
+   - Backend: move uncommitted `src/content/about.json` and `content.test.js` onto `dev`, commit, fast-forward `main`, and run `cbcjournal-deploy` so live installs receive the About copyright update via `/content/pages/about`.
+   - Mobile: commit uncommitted ESV/auto-open/About fallback changes on `dev`.
+   - Run full `v1.2.0` mobile release checks: `npm test`, `npm run lint`, `npx tsc --noEmit`, `npx expo export --platform android`, and `npx --yes npm@10 ci --include=dev --dry-run` (required since `expo-notifications` was added).
+   - Real-device QA pass: ESV/ASV offline & error fallback, About ESV copyright & link, daily reminders delivery/timezone handling, and dark/light contrast before promoting `dev` → `main` / Play Store `v1.2.0`.
+   - Security hygiene: consider rotating the ESV API key on `api.esv.org` (since it was shared in chat during setup) and updating `C:\ProgramData\CBCJournal\config\backend.env` + local `.env`.
 4. Separate/deferred: quarterly UI, Windows Update restart testing, push, and
    branch promotion.
 
@@ -166,7 +175,7 @@ Exit gate: the web threat model is reviewed, authentication and account deletion
 
 ## Priority 5: Notifications
 
-1. Implement private daily reminders as local on-device notifications so they continue during backend outages.
+1. Implemented on mobile `dev` (`011796b`, `tests/reminderStore.test.cjs`); real-device QA pending: private daily reminders as local on-device notifications so they continue during backend outages.
 2. Implement church announcements as remote push notifications, with authorization restricted to approved CBC administrators.
 3. For native apps, evaluate Expo Push Notifications as the initial abstraction over FCM and APNs.
 4. Store device tokens separately from user accounts, and support token rotation, invalid-token cleanup, delivery receipts, preferences, time zones, and quiet hours.
@@ -213,8 +222,9 @@ Before production:
 
 ## Next-session handoff
 
-Start with [next-session-prompt.md](./next-session-prompt.md) to continue UI
-Overhaul & Modularization Phase 2+ on mobile `dev` (`v1.2.0`), keeping `main`
-(`v1.1.0`) and the live backend release (`20261229-005615-d62f8f80d92c`)
+Start with [next-session-prompt.md](./next-session-prompt.md) to commit the
+pending ESV/About updates, deploy the About copyright update (`about.json`
+`2026-12-30.2`) from `main`, and run the `v1.2.0` mobile release verification
+and real-device QA pass on `dev` while keeping mobile `main` (`v1.1.0`)
 untouched. Do not repeat the 2027 import, recreate the populated test DB, push,
-deploy, or resume deferred quarterly/Windows Update work automatically.
+or resume deferred quarterly/Windows Update work automatically.

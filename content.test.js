@@ -47,7 +47,7 @@ test("GET /content/config returns validated reading plan, legal, and support con
   });
 });
 
-test("GET /content/pages/about returns all 10 sections including 2027 updates", async () => {
+test("GET /content/pages/about returns all 11 sections including scripture copyright and 2027 updates", async () => {
   const app = createApp({ config: testConfig });
 
   await withServer(app, async (baseUrl) => {
@@ -60,6 +60,7 @@ test("GET /content/pages/about returns all 10 sections including 2027 updates", 
       body.sections.map((s) => s.id),
       [
         "legal",
+        "scripture-copyright",
         "discipleship",
         "covenant",
         "poimen",
@@ -71,6 +72,10 @@ test("GET /content/pages/about returns all 10 sections including 2027 updates", 
         "song-taking-the-city-beyond",
       ]
     );
+    const legal = body.sections.find((s) => s.id === "legal");
+    assert.ok(legal.links.some((l) => l.id === "esv" && l.url === "https://www.esv.org"));
+    const copyright = body.sections.find((s) => s.id === "scripture-copyright");
+    assert.ok(copyright.body.includes("Crossway"));
     const poimen = body.sections.find((s) => s.id === "poimen");
     assert.ok(poimen.body.includes("2027"));
     assert.ok(poimen.body.includes("PURER"));

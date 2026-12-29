@@ -1,6 +1,7 @@
 const { createApp } = require("./app");
 const { loadConfig } = require("./config");
 const { connectDB, closeDB } = require("./db");
+const { createPushService } = require("./services/pushService");
 
 function closeHttpServer(server) {
   return new Promise((resolve, reject) => {
@@ -18,7 +19,14 @@ function withTimeout(promise, timeoutMs) {
 
 async function startServer(options = {}) {
   const config = options.config || loadConfig(options.env || process.env, { requireSecrets: true });
-  const app = options.app || createApp({ config, env: options.env });
+  const pushService =
+    options.pushService ||
+    createPushService({
+      vapidPublicKey: config.vapidPublicKey,
+      vapidPrivateKey: config.vapidPrivateKey,
+      vapidSubject: config.vapidSubject,
+    });
+  const app = options.app || createApp({ config, env: options.env, pushService });
   const connectDatabase = options.connectDatabase || connectDB;
   const closeDatabase = options.closeDatabase || closeDB;
   const connectOptions = options.connectOptions || { uri: config.mongodbUri };
@@ -36,12 +44,20 @@ async function startServer(options = {}) {
     throw error;
   }
 
+  const stopPushScheduler =
+    options.startPushScheduler !== false &&
+    config.pushSchedulerEnabled &&
+    pushService.isConfigured()
+      ? pushService.startScheduler()
+      : () => {};
+
   let shuttingDown;
   const shutdown = async (signal = "shutdown") => {
     if (shuttingDown) return shuttingDown;
     shuttingDown = (async () => {
       let exitCode = 0;
       try {
+        stopPushScheduler();
         // Closing the HTTP listener first stops new work from entering the app.
         await withTimeout(
           (async () => {

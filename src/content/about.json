@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-30.1",
+  "version": "2026-12-30.2",
   "sections": [
     {
       "id": "legal",
@@ -17,8 +17,20 @@
           "title": "Privacy Policy",
           "url": "https://docs.google.com/document/d/e/2PACX-1vRofzPRbnlf0IeXpO72xloSU52A8dSqs-gBpSMSrGv5K0tYiLAyIxJF2ILN0-dBmXzfSuFkMRNiuyy2/pub",
           "icon": "shield-checkmark-outline"
+        },
+        {
+          "id": "esv",
+          "title": "ESV Bible (esv.org)",
+          "url": "https://www.esv.org",
+          "icon": "link-outline"
         }
       ]
+    },
+    {
+      "id": "scripture-copyright",
+      "title": "Bible Translations & Copyright",
+      "type": "text",
+      "body": "English Standard Version (ESV)\nScripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.\n\nAmerican Standard Version (ASV), King James Version (KJV), & Tagalog (Ang Biblia)\nPublic domain Bible texts included for offline reading."
     },
     {
       "id": "discipleship",
