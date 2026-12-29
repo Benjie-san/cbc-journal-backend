@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-29.1",
+  "version": "2026-12-30.1",
   "sections": [
     {
       "id": "legal",
@@ -36,7 +36,7 @@
       "id": "poimen",
       "title": "The Poimen",
       "type": "text",
-      "body": "We focused on two ministry gears in 2023, but this year we will delve into five powerful aspects of our church to ensure the advancement of the glorious gospel of the Lord Jesus Christ and the vision of CBC for 2024 in our beloved country.\n\nDid you know that our focus for this year is closely connected to our past experiences and crises? Despite walking through fiery trials in recent months, Romans 8:28 remains true for us. In fact, those tumultuous times have made us wiser, more holistic, intentional, and dynamically vivid. This is why we launched the S.M.A.R.T. church this year, and we are convinced that this direction is balanced, appropriate, and forward-thinking.\n\nWe are certain that there is a need for us to focus. Recently, we have been bombarded by trials from all sides, and some of our mighty members have fallen, become dismayed, and halted in serving the church. However, I believe that CBC church can raise up more faithful leaders, supporters, and members. I love the doctrine of the remnants of the faithful church. Our commitment is to continue the spiritual fight to show the world that we are not like pandesal—bloated but lacking powerful substance. We are committed to maintaining the organic system that we have always believed in and displayed. We cannot take the route of shortcuts and manipulation because we believe that the process is the key. I am sure that, by His grace, we will continue and never compromise the long-standing mandate of the church in the midst of mediocrity, atheism, and a loveless world.\n\nBrethren, never give up easily on the purposes of God for us, and always remind yourselves that nothing should move us. In fact, we should always give ourselves fully to the work of the Lord because we know that our labor in the Lord is not in vain (1 Cor. 15:58)."
+      "body": "POIMEN’S EPISTLE\n\nThe year 2027 presents another challenging season for the church, especially with the rapid advancement of Artificial Intelligence (AI). We are now living in an era where technology is moving at an unprecedented pace, making things easier, faster, and more convenient. However, beyond its benefits, we must also recognize its potential influence on our moral convictions, ethical standards, and spiritual values.\n\nAs a church, we must exercise caution and remain vigilant. I believe we are living in one of the most challenging and potentially dangerous eras in human history. The development of humanoid technologies, designed not merely to imitate human capabilities but potentially to surpass them in certain areas, reminds us that humanity is entering unfamiliar territory. While technological advancement continues to reshape our world, we must never allow it to reshape our convictions or compromise our spiritual foundations.\n\nIn the midst of these developments, let us remain focused on God, His Word, and His teachings. Let us give our attention to what truly matters and remain firmly grounded in biblical truth. To keep our church aligned with God's purposes, allow me to remind everyone of the direction CBC has pursued in recent years and where we are heading in 2027.\n\n• 2025 – SMARTER: Strengthening the church's biblical understanding, strategies, and ministries.\n• 2026 – WISER: Strengthening the church's discernment and ability to understand and apply God's will in everyday life.\n• 2027 – PURER: Strengthening the church's holiness, wholehearted devotion, and usefulness to God.\n\nOur 2027 theme, PURER, is the product of Ptr. Harry's thoughtful and prayerful contemplation of our present situation, ministry context, and the challenges confronting the church. Allow me to quote his explanation of this theme, which reflects his convictions and understanding of our continuing spiritual journey:\n\n\"These themes reflect a continuing desire for CBC to grow not only in knowledge and discernment but also in Christlike character and practical godliness. A church that thinks wisely must also live rightly.\n\n• Being smarter involves knowing what to do.\n• Being wiser involves discerning and applying what pleases God.\n• Being purer involves becoming the kind of people whose lives increasingly reflect God's holiness and are devoted to His purposes.\n\nThe progression may be expressed as: KNOW → DISCERN → BECOME\nFrom understanding God's truth, to applying God's wisdom, to increasingly reflecting God's holiness.\n\nThese three objectives are interconnected and must remain present in the continuing life of the church. Being smarter without being wiser can produce an effective but misguided church. Being wiser without pursuing purity can produce a discerning but spiritually compromised church. Therefore, as CBC continues to grow in biblical understanding and discernment, it must also grow in holiness, integrity, and usefulness to God.\n\nOur desire is not merely to become a knowledgeable, strategic, and discerning church, but a people increasingly conformed to Christ, faithful to God's Word, wholly devoted to Him, and set apart for His purposes.\"\n\nWith this 2027 direction, I am hopeful that CBC will remain steadfast and will not lose its spiritual bearings amid the rapid changes brought about by the AI era and the growing influence of the world. More than ever, we must focus on our primary calling: to become a people who are increasingly sanctified, holy, and pure, even as the world around us continues to move further away from God's standards.\n\nLet us be reminded of the solemn words recorded in Revelation 22:11: \"Let the one who does wrong continue to do wrong; and let the vile person continue to be vile; and let the one who does what is right continue to do right; and let the holy person continue to be holy.\"\n\nThis passage reminds us that, as the world continues along its chosen path, God's people must remain faithful to their calling. We must not be deceived by the enemy or distracted by the changing values and standards of this world. Instead, let us continually pursue holiness, sanctification, and wholehearted devotion to God.\n\nAs we move forward into 2027, may we become a church that does not merely know more, discern better, or accomplish greater things, but one that increasingly reflects the character of Christ. May our lives demonstrate integrity, our ministries reflect God's holiness, and our service remain useful for His kingdom.\n\nThe world may become more advanced, but the church must become more holy. The world may become smarter, but God's people must become purer.\n\nLet this be our commitment and prayer for 2027: that CBC will become a people set apart for God, faithful to His Word, devoted to His purposes, and ready to stand before Him without shame when Christ returns.\n\nMay God find us faithful, holy, and useful in His hands.\n\nHappy and Blessed New Year, CBC!\nFor God's glory alone!\n\nRev. Jaime B. Gustilo, Bp.\nCBC Founding and Senior Pastor"
     },
     {
       "id": "statement",
@@ -47,6 +47,7 @@
     {
       "id": "directory-main",
       "title": "Main Leadership and Administration Directory",
+      "type": "table",
       "rows": [
         [
           "CITY BIBLE CHURCH MAIN LEADERSHIP AND ADMINISTRATION DIRECTORY",
@@ -73,8 +74,8 @@
           "jimirichbg@yahoo.com"
         ],
         [
-          "ASSOCIATE PASTOR",
-          "ELD. HARRY SINGSON",
+          "OFFICER-IN-CHARGE",
+          "PTR. HARRY SINGSON",
           "0923-3505754",
           "harcalson@yahoo.com"
         ],
@@ -128,13 +129,19 @@
         ],
         [
           "",
+          "DCN. JOEL CONSTANTINO",
+          "0966-9703315",
+          "constantinojoel4@gmail.com"
+        ],
+        [
+          "",
           "DCN. DIONISIO BABATIO",
           "0950-1337068",
           "c/o ezv131@yahoo.com"
         ],
         [
           "",
-          "DCN. AGIE CANCERAN",
+          "DCN. AGRIPINO CANCERAN",
           "0906-5010936",
           "c/o ezv131@yahoo.com"
         ],
@@ -149,12 +156,6 @@
           "DCN. JULE FUÑE",
           "0916-4263152",
           "coverwell@rocketmail.com"
-        ],
-        [
-          "",
-          "DCN. JOEL CONSTANTINO",
-          "0966-9703315",
-          "constantinojoel4@gmail.com"
         ],
         [
           "",
@@ -181,13 +182,13 @@
           ""
         ],
         [
-          "CITY BIBLE GREEN HEIGHTS (FB PAGE)",
+          "CITY BIBLE CHURCH - GREEN HEIGHTS (FB PAGE)",
           "",
           "www.facebook.com/citybiblechurch.sermons/",
           ""
         ],
         [
-          "ONLINE PREACHING MINISTRY by PTR JIM GUSTILO",
+          "JIMM GUSTILO RALLY",
           "",
           "https://www.facebook.com/pastorjimgustilo",
           ""
@@ -199,7 +200,13 @@
           ""
         ],
         [
-          "STRETCH MINISTRY (FB PAGE)",
+          "CBC ONLINE BROADCAST",
+          "",
+          "https://web.facebook.com/profile.php?id=61594381558366",
+          ""
+        ],
+        [
+          "CBC STRETCH MINISTRY (FB PAGE)",
           "",
           "https://www.facebook.com/stretchMinistry024",
           ""
@@ -217,7 +224,7 @@
           ""
         ],
         [
-          "CBC EVANGELISTIC BIBLE STUDY (FB PAGE)",
+          "CBC MACRO EVANGELISM (FB PAGE)",
           "",
           "https://www.facebook.com/CBCLakeviewEBS",
           ""
@@ -229,23 +236,276 @@
           ""
         ],
         [
-          "SINGLE PROFESSIONAL MINISTRY (FB GROUP)",
+          "CBC SINGLE ADULT MINISTRY (FB GROUP)",
           "",
           "www.facebook.com/groups/cbcspm/",
           ""
         ],
         [
-          "CBC YOUTH (FB GROUP)",
+          "CBC YOUTH BULLETIN (FB GROUP)",
           "",
           "https://www.facebook.com/cbcyouthbulletin",
           ""
         ]
-      ],
-      "type": "table"
+      ]
+    },
+    {
+      "id": "directory-ministry",
+      "title": "Main Ministry Directory",
+      "type": "table",
+      "rows": [
+        [
+          "CITY BIBLE CHURCH MAIN MINISTRY DIRECTORY",
+          "",
+          "",
+          ""
+        ],
+        [
+          "Designation",
+          "Name",
+          "Contact Number",
+          "Email Address"
+        ],
+        [
+          "OFFICE OF THE SENIOR PASTOR",
+          "",
+          "",
+          ""
+        ],
+        [
+          "SENIOR PASTOR",
+          "PTR. JAIME GUSTILO",
+          "0917-1747797",
+          "jimirichbg@yahoo.com"
+        ],
+        [
+          "OFFICER-IN-CHARGE/CHIEF OF STAFF",
+          "PTR. HARRY SINGSON",
+          "0923-3505754",
+          "harcalson@yahoo.com"
+        ],
+        [
+          "ADMINISTRATIVE OFFICER",
+          "SIS. PUREZA FUÑE",
+          "0917-8300485",
+          "ezv131@yahoo.com"
+        ],
+        [
+          "OSP SECRETARY",
+          "SIS. DANIELLE AQUINO",
+          "0926-0611439",
+          "aquinodanielle10@gmail.com"
+        ],
+        [
+          "STEWARDSHIP COMMITTEE",
+          "SIS. EMELY CARMELINA",
+          "0993-5415625",
+          "emelycarmelina@gmail.com"
+        ],
+        [
+          "SOLICITATION MINISTRY",
+          "SIS. LEAH GUSTILO",
+          "0917-1294006",
+          "leah.gustilo@dlsu.edu.ph"
+        ],
+        [
+          "COUNSELING DEPARTMENT",
+          "PTR. ROLDAN ORTEGA",
+          "0951-9993012",
+          "danortega072884@gmail.com"
+        ],
+        [
+          "FACILITY MANAGEMENT",
+          "DCN. JAIME PAULINO",
+          "0917-5755601",
+          "c/o ezv131@yahoo.com"
+        ],
+        [
+          "KITCHEN AND SUPPLIES MANAGER",
+          "SIS. ADORA ANCHETA",
+          "0921-9895756",
+          "adoraancheta62@gmail.com"
+        ],
+        [
+          "SOCIAL MEDIA (FB/IG/WEBSITE)",
+          "SIS. GELYN JULIANDA",
+          "0948-7037821",
+          "gelynmd.julianda@gmail.com"
+        ],
+        [
+          "PRINTED MEDIA",
+          "SIS. EMILY KINNA CALUZA",
+          "0917-4346268",
+          "kinnacaluza@gmail.com"
+        ],
+        [
+          "SYSTEMS DEVELOPMENT (APPS/ JOURNAL)",
+          "BRO. BENJAMIN PEREZ",
+          "0991-2376277",
+          "dev.benjamin.perez@gmail.com"
+        ],
+        [
+          "LIAISON OFFICER & PROPERTY CUSTODIAN",
+          "BRO. RAYMOND PABALATE",
+          "0969-3100020",
+          "raymondpabalate61@gmail.com"
+        ],
+        [
+          "MINISTRIES",
+          "",
+          "",
+          ""
+        ],
+        [
+          "DUPLICATE MINISTRY",
+          "PTR. JAIME GUSTILO",
+          "0917-1747797",
+          "jimirichbg@yahoo.com"
+        ],
+        [
+          "ONLINE PREACHING MINISTRY",
+          "PTR. JAIME GUSTILO",
+          "0917-1747798",
+          "jimirichbg@yahoo.com"
+        ],
+        [
+          "CENTER FOR THEOLOGICAL STUDIES OF MUNTINLUPA",
+          "PTR. HARRY SINGSON",
+          "0923-3505754",
+          "harcalson@yahoo.com"
+        ],
+        [
+          "MEMBERSHIP DEPARTMENT",
+          "SIS. EMILY KINNA CALUZA",
+          "0917-4346268",
+          "kinnacaluza@gmail.com"
+        ],
+        [
+          "MICRO - DISCIPLESHIP GROUPS",
+          "SIS. NELIA VILLAR",
+          "0998-5492814",
+          "neliavillar@yahoo.com"
+        ],
+        [
+          "FUNDRAISING COMMITTEE",
+          "SIS. JOSEPHINE CALICDAN",
+          "0939-9553099",
+          "jhocalicdan4@gmail.com"
+        ],
+        [
+          "WORSHIP (NATIONAL CHURCHES)",
+          "ELD. DENNIS CARMELINA",
+          "0991-3108889/0915-7893402",
+          "denniscarmelina@1975@gmail.com"
+        ],
+        [
+          "MUSIC MINISTRY (GREEN HEIGHTS)",
+          "BRO. KARL AQUINO",
+          "0933-8588219",
+          "karlaquino1982@gmail.com"
+        ],
+        [
+          "MIDWEEK WORSHIP",
+          "SIS. IRENE PAULINO",
+          "0997-2992879/ 0910-6436437",
+          "paulinoirene10@gmail.com"
+        ],
+        [
+          "USHERING MINISTRY",
+          "SIS. ADELINDA SAN JUAN",
+          "0950-5306336",
+          "adelindasanjuan@gmail.com"
+        ],
+        [
+          "ASSIMILATION MINISTRY",
+          "SIS. JISELLE ESQUIERDO",
+          "0947-2625416",
+          "jiselle.ocon14@gmail.com"
+        ],
+        [
+          "SENIOR FOLKS / MNASON MINISTRY",
+          "ELD. ROMEO DUMLAO",
+          "0949-5608791",
+          "yayaydumlao@gmail.com"
+        ],
+        [
+          "PILLARS / MEN",
+          "DCN. JULE FUÑE",
+          "0916-4263152",
+          "coverwell@rocketmail.com"
+        ],
+        [
+          "GEMS / WOMEN",
+          "SIS. PUREZA FUÑE",
+          "0917-8300485",
+          "ezv131@yahoo.com"
+        ],
+        [
+          "SINGLE ADULT MINISTRY",
+          "BRO. SHALOM CZAR SEE - OIC",
+          "0977-0371994",
+          "shalomczar@gmail.com"
+        ],
+        [
+          "YOUTH MINISTRY",
+          "BRO. JOHN DAVID ESQUIERDO",
+          "0927-6930302",
+          "johndavidesquierdo@gmail.com"
+        ],
+        [
+          "BEYOND MINISTRY",
+          "SIS. CRISLYN ALIÑO",
+          "0951-8978667",
+          "crislyn.lane@gmail.com"
+        ],
+        [
+          "CHILDREN / STRETCH MINISTRY",
+          "SIS. ROSALIE PEREZ",
+          "0991-2376276",
+          "rosalie.perez006@deped.gov.ph"
+        ],
+        [
+          "VISITATION / PASTORAL CARE MINISTRY",
+          "ELD. RENATO GARCIA",
+          "0995-5584930",
+          "renatocandaregarcia@gmail.com"
+        ],
+        [
+          "PRAYER / RADICAL MINISTRY",
+          "SIS. JOCELYN AQUINO",
+          "0995-2741230",
+          "jocelynaquino396@gmail.com"
+        ],
+        [
+          "MACRO - EVANGELISM",
+          "BRO. SUNILE SAMUEL - OIC",
+          "0926-8864190",
+          "sunile000007@gmail.com"
+        ],
+        [
+          "EVANGELISTIC BIBLE STUDIES",
+          "BRO. JOASH MANUEL SUNGA - OIC",
+          "0936-1832254",
+          "joashmanuels@gmail.com"
+        ],
+        [
+          "NEW BELIEVER'S CLASS",
+          "SIS. DULCE AMOR ANGELES",
+          "0919-2308011",
+          "dulceamorangeles@gmail.com"
+        ],
+        [
+          "SPORTS AND RECREATION MINISTRY",
+          "BRO. RONALD VILLANUEVA",
+          "0917-1400010",
+          "villanueva.annamarie@yahoo.com"
+        ]
+      ]
     },
     {
       "id": "directory-nationwide",
       "title": "Nationwide Churches Directory",
+      "type": "table",
       "rows": [
         [
           "CITY BIBLE CHURCH ORGANIZATION NATIONWIDE",
@@ -266,7 +526,7 @@
           ""
         ],
         [
-          "CBC  GREEN HEIGHTS - MAIN",
+          "CBC GREEN HEIGHTS - MAIN",
           "PTR. JAIME GUSTILO",
           "0917-1747797",
           "5 CAMELLA ST. PATDU COMPOUND, SOUTH GREEN HEIGHTS, PUTATAN, MUNTINLUPA CITY"
@@ -284,46 +544,46 @@
           "5 CAMELLA ST. PATDU COMPOUND, SOUTH GREEN HEIGHTS, PUTATAN, MUNTINLUPA CITY"
         ],
         [
-          "CBC LAS PINAS",
+          "CBC LAS PIÑAS",
           "PTR. RODEL REYES",
           "0927-1530224",
-          "B8 L16 MARCOS ALVARES AVENUE, MANUELA HOMES, TALON 5, LAS PINAS CITY"
+          "B8 L16 MARCOS ALVAREZ EXTENSION, TALON 5, LAS PINAS CITY"
         ],
         [
           "",
           "PTR. BENJIE MANULIT-ASSOC",
           "0946-2256674",
-          "B8 L16 MARCOS ALVARES AVENUE, MANUELA HOMES, TALON 5, LAS PINAS CITY"
+          "B8 L16 MARCOS ALVAREZ EXTENSION, TALON 5, LAS PINAS CITY"
         ],
         [
           "CBC PASEO DE CARMONA",
-          "PTR. VICTOR  GUECO",
+          "PTR. VICTOR GUECO",
           "0925-3023137",
           "LOT-L UNIT-5, PASEO DE CARMONA, BRGY. MADUYA, CARMONA CITY, CAVITE"
         ],
         [
           "CBC SOUTHVILLE 3",
-          "ELD. GEORGIE MALATE - OIC",
-          "0997-1970084",
-          "B49  L25  PHASE 3, SOUTHVILLE 3, POBLACION, MUNTINLUPA CITY"
+          "ELD. EARL AÑONUEVO - OIC",
+          "0956-9147711",
+          "B49 L25 PHASE 3, SOUTHVILLE 3, POBLACION, MUNTINLUPA CITY"
         ],
         [
           "CBC TAGUIG",
-          "PTR. LEONARDO  ABRASALDO",
+          "PTR. LEONARDO ABRASALDO",
           "0945-5479764",
-          "274 MLQ ST., PUROK 3, BAGUMBAYAN, TAGUIG CITY"
+          "B4 L3 MARCELO EXTENSION, DAEHAI, BAGUMBAYAN, TAGUIG CITY"
         ],
         [
           "CBC TERRAVERDE",
           "PTR. JERRY VELDAD",
           "0969-5302786",
-          "B21  L37  PHASE 4, TERRAVERDE RESIDENCES, CARMONA CITY"
+          "B21 L37 PHASE 4, TERRAVERDE RESIDENCES, CARMONA CITY"
         ],
         [
-          "CBC ALTA TIERRA",
+          "CBC MANDARIN",
           "PTR. VICENTE VICENTINO",
-          "0918-4202464",
-          "B65 63 ALTA TIERRA HOMES, GMA, CAVITE"
+          "0923-8851311",
+          "B9 L2 MANDARIN HOMES, BRGY. F DE CASTRO, GMA CAVITE"
         ],
         [
           "CBC BULIHAN",
@@ -339,13 +599,13 @@
         ],
         [
           "CBC BOLINAO - CONCORDIA",
-          "BRO. ALBERT DELOS SANTOS  - OIC",
-          "0963-2341092",
+          "BRO. JOHN CAALIM - OIC",
+          "0969-5887628",
           "P. CALADO ST., CONCORDIA, BOLINAO, PANGASINAN"
         ],
         [
           "CBC BOLINAO - ESTANZA",
-          "DCN. HERMENIANO CARDINES JR.  - OIC",
+          "DCN. HERMENIANO CARDINES JR. - OIC",
           "0956-6973014/0912-4974598",
           "ESTANZA, BOLINAO, PANGASINAN"
         ],
@@ -383,7 +643,7 @@
           "CBC NEGROS - KABANKALAN",
           "DCN. DENNIS DUMALAGAN - OIC",
           "0992-1579868",
-          "HACIENDA BINO , BRGY. ORONG, KABANKALAN, NEGROS OCCIDENTAL"
+          "HACIENDA BINO, BRGY. ORONG, KABANKALAN, NEGROS OCCIDENTAL"
         ],
         [
           "MINDANAO",
@@ -394,14 +654,14 @@
         [
           "CBC DIGNADICE",
           "PTR. MOISES VILLAR",
-          "0936-1476437",
+          "0927-7423828",
           "DIGNADICE, POLOMOLOK, SOUTH COTABATO"
         ],
         [
-          "CBC SILWAY 8",
+          "CBC MOROGUBANG",
           "PTR. RICHARD ALMORFE",
           "0916-8768377/ 0985-2002306",
-          "PRK. MASIGLA SILWAY 8, POLOMOLOK, SOUTH  COTABATO"
+          "MOROGUBANG VILLAGE, PRK. MAKISAMA A, SILWAY 8, POLOMOLOK, SOUTH COTABATO"
         ],
         [
           "CBC STA. CRUZ",
@@ -437,19 +697,19 @@
           "CBC TUPI - TUBENG",
           "PTR. ROMEO LAGSIL",
           "0910-0210391",
-          "BRGY. TUBENG TUPI, SOUTH  COTABATO"
+          "BRGY. TUBENG TUPI, SOUTH COTABATO"
         ],
         [
           "",
           "PTR. SAMUEL SEGUIRO - ASSOC",
           "0965-9552540",
-          "BRGY. TUBENG TUPI, SOUTH  COTABATO"
+          "BRGY. TUBENG TUPI, SOUTH COTABATO"
         ],
         [
           "",
           "PTRA. DANIELA SUANA - ASSOC",
           "0931-9764511",
-          "BRGY. TUBENG TUPI, SOUTH  COTABATO"
+          "BRGY. TUBENG TUPI, SOUTH COTABATO"
         ],
         [
           "CBC TUPI - MAMBUSONG",
@@ -458,15 +718,9 @@
           "MAMBUSONG 2, BRGY. CEBUANO, TUPI, SOUTH COTABATO"
         ],
         [
-          "CBC CALOOCAN KORONADAL",
-          "PTR. RUEL MOLINOS",
-          "0930-7103787",
-          "PRK BAGACAY, BRGY. CALOOCAN,  KORONADAL CITY"
-        ],
-        [
           "CBC TUPI - CLOD",
-          "PTR. DOMINGO DASON",
-          "0965-2737776",
+          "PTR. SAMUEL SEGUIRO - OIC",
+          "0965-9552540",
           "SITIO CLOD, BRGY. LUNEN, TUPI, SOUTH COTABATO"
         ],
         [
@@ -475,8 +729,19 @@
           "0916-8768377/ 0985-2002306",
           ""
         ]
-      ],
-      "type": "table"
+      ]
+    },
+    {
+      "id": "song-taking-the-city",
+      "title": "Taking the City, Taking the Nation",
+      "type": "text",
+      "body": "(The City Bible Church Theme Song)\n\nTaking one step at a time\nAs a body moving forth as one\nPlanned and called long before time\nBy the power of the Holy One\nStrengthened by His word\nStrengthened by His love\nStrengthened by His Spirit\nStrengthened and equipped for Him\n\nCHORUS:\nWe are called to be takers of the city\nWe are called to be takers of the city\nBringing the Good News to the people\nMaking disciples of all nations\nWe are called to be takers of the city\nWe are called to be takers of the city\nTaking the city, taking the nation\nFulfilling the Great Commission\nKnowing God through His word\nLiving holy, proclaiming Him; our Lord\nThough in numbers we are small\nBut we believe the battle is the Lord’s\n\nBRIDGE:\nWe are called to be takers of the city\nWe are called to be takers of the city\nWe are CBC, takers of the city\nWe are CBC, takers of the city"
+    },
+    {
+      "id": "song-taking-the-city-beyond",
+      "title": "Taking the City, the Nation, and Beyond",
+      "type": "text",
+      "body": "Verse 1\nThrough the years You have been faithful, You have never left our side\nIn our weakness You sustained us by Your Spirit as our guide\nWe have seen Your wonders rising, miracles before our eyes\nEvery promise You have spoken still alive through changing times\n\nPre-Chorus\nNow we stand upon Your calling; stronger, wiser than before\nBy Your grace we walk in purpose, serving You forevermore\n\nChorus 1\nWe will win the lost for Jesus, shining light into the dark\nWe will raise and train the leaders, set apart in mind and heart\nWe will plant Your church in power, till Your glory fills the land\nTaking the city and the nation and beyond until You come\n\nVerse 2\nYou have written out our story long before our days began\nFormed a people for Your glory, called and chosen by Your hand\nFrom the city to the nations, let redemption now unfold\nAnd beyond where You will send, we will carry, strong and bold\n\nPre-Chorus\nNow the time has come before us We will answer to Your call\nEvery life and every moment, we surrender You our all\n\nBridge\nTaking the city, the nation and beyond, making disciples who make disciples\nFor the glory of our Savior: Jesus Christ - Our Risen Lord\nTaking the city, the nation and beyond, Making disciples who make disciples\nCBC takers of the city, CBC takers of the city!\n\nChorus 2 (Final)\nGod You’ve always been so faithful, You have never left Your own\nNow we rise to serve Your mission, Till Your kingdom fully comes\nWiser now and pressing forward, Fruitful for the days to come\nTaking the city and the nation, And beyond until You come\n\nOutro\nTaking the city and the nation, and beyond until You come"
     }
   ]
 }

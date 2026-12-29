@@ -47,7 +47,7 @@ test("GET /content/config returns validated reading plan, legal, and support con
   });
 });
 
-test("GET /content/pages/about returns all 7 sections", async () => {
+test("GET /content/pages/about returns all 10 sections including 2027 updates", async () => {
   const app = createApp({ config: testConfig });
 
   await withServer(app, async (baseUrl) => {
@@ -65,13 +65,24 @@ test("GET /content/pages/about returns all 7 sections", async () => {
         "poimen",
         "statement",
         "directory-main",
+        "directory-ministry",
         "directory-nationwide",
+        "song-taking-the-city",
+        "song-taking-the-city-beyond",
       ]
     );
+    const poimen = body.sections.find((s) => s.id === "poimen");
+    assert.ok(poimen.body.includes("2027"));
+    assert.ok(poimen.body.includes("PURER"));
+    const mainDir = body.sections.find((s) => s.id === "directory-main");
+    assert.ok(mainDir.rows.some((r) => r[0] === "CBC ONLINE BROADCAST"));
+    const nationwide = body.sections.find((s) => s.id === "directory-nationwide");
+    assert.ok(nationwide.rows.some((r) => r[0] === "CBC MANDARIN"));
+    assert.ok(!nationwide.rows.some((r) => r[0] === "CBC CALOOCAN KORONADAL"));
   });
 });
 
-test("GET /content/pages/tutorial returns both tutorial sections", async () => {
+test("GET /content/pages/tutorial returns updated 2027 tutorial sections", async () => {
   const app = createApp({ config: testConfig });
 
   await withServer(app, async (baseUrl) => {
@@ -84,6 +95,8 @@ test("GET /content/pages/tutorial returns both tutorial sections", async () => {
       body.sections.map((s) => s.id),
       ["how-to-use", "best-use"]
     );
+    assert.equal(body.sections[0].title, "How to Use the CBC Journal");
+    assert.ok(body.sections[1].body.includes("CBC Journal 2027"));
   });
 });
 
