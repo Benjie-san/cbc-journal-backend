@@ -69,6 +69,7 @@ function loadConfig(env = process.env, { requireSecrets = false } = {}) {
   const config = {
     mongodbUri,
     jwtSecret,
+    esvApiKey: String(env.ESV_API_KEY || "").trim(),
     port: parsePort(env.PORT),
     jsonBodyLimit,
     bodyLimit: jsonBodyLimit,

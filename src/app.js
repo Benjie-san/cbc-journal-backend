@@ -9,10 +9,12 @@ const journalRoutes = require("./routes/journals");
 const authRoutes = require("./routes/auth");
 const readingPlanRoutes = require("./routes/readingPlan");
 const contentRoutes = require("./routes/content");
+const { createBibleRouter } = require("./routes/bible");
+const { createEsvService } = require("./services/esvService");
 const { apiLimiter, authLimiter } = require("./middleware/rateLimit");
 const { loadConfig } = require("./config");
 
-const PRIVATE_PATHS = ["/auth", "/me", "/journals", "/reading-plan"];
+const PRIVATE_PATHS = ["/auth", "/bible", "/me", "/journals", "/reading-plan"];
 
 function isPrivatePath(path) {
   return PRIVATE_PATHS.some(
@@ -37,6 +39,8 @@ function createApp(options = {}) {
   const env = options.env || process.env;
   const config = options.config || loadConfig(env);
   const readyCheck = options.readyCheck || pingDB;
+  const esvService =
+    options.esvService || createEsvService({ apiKey: config.esvApiKey });
 
   app.set("trust proxy", 1);
   app.use(helmet());
@@ -74,6 +78,7 @@ function createApp(options = {}) {
   app.use("/journals", apiLimiter, journalRoutes);
   app.use("/auth", authLimiter, authRoutes);
   app.use("/reading-plan", apiLimiter, readingPlanRoutes);
+  app.use("/bible", apiLimiter, createBibleRouter({ esvService }));
   app.use("/content", apiLimiter, contentRoutes);
 
   // Keep all unknown routes JSON, including routes that never reached a router.
