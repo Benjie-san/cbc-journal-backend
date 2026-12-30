@@ -3,7 +3,7 @@ const { once } = require("node:events");
 const test = require("node:test");
 
 const { createApp } = require("./src/app");
-const { loadConfig } = require("./src/config");
+const { loadConfig, parseCorsOrigins } = require("./src/config");
 const { startServer } = require("./src/server");
 
 async function withServer(app, callback) {
@@ -153,4 +153,69 @@ test("server startup and shutdown can be exercised with injected dependencies", 
   assert.deepEqual(events, ["connect"]);
   assert.equal(await started.shutdown("test"), 0);
   assert.deepEqual(events, ["connect", "close"]);
+});
+
+test("parseCorsOrigins trims entries, removes empty values, and returns null when empty", () => {
+  assert.equal(parseCorsOrigins(undefined), null);
+  assert.equal(parseCorsOrigins(null), null);
+  assert.equal(parseCorsOrigins(""), null);
+  assert.equal(parseCorsOrigins("   ,  , "), null);
+  assert.deepEqual(
+    parseCorsOrigins("https://app.cbcjournal.cc"),
+    ["https://app.cbcjournal.cc"]
+  );
+  assert.deepEqual(
+    parseCorsOrigins("https://app.cbcjournal.cc, https://admin.cbcjournal.cc, "),
+    ["https://app.cbcjournal.cc", "https://admin.cbcjournal.cc"]
+  );
+  assert.deepEqual(
+    loadConfig({ CORS_ORIGIN: "https://app.cbcjournal.cc, " }).corsOrigins,
+    ["https://app.cbcjournal.cc"]
+  );
+});
+
+test("CORS allowlist permits configured single and multi-origin values and omits unknown origins", async () => {
+  const singleApp = createApp({
+    config: testConfig,
+    env: { CORS_ORIGIN: "https://app.cbcjournal.cc" },
+    readyCheck: async () => {},
+  });
+  await withServer(singleApp, async (baseUrl) => {
+    const allowed = await fetch(`${baseUrl}/health`, {
+      headers: { Origin: "https://app.cbcjournal.cc" },
+    });
+    assert.equal(
+      allowed.headers.get("access-control-allow-origin"),
+      "https://app.cbcjournal.cc"
+    );
+
+    const rejected = await fetch(`${baseUrl}/health`, {
+      headers: { Origin: "https://evil.example" },
+    });
+    assert.equal(rejected.headers.get("access-control-allow-origin"), null);
+  });
+
+  const multiApp = createApp({
+    config: testConfig,
+    env: {
+      CORS_ORIGIN: "https://app.cbcjournal.cc, https://admin.cbcjournal.cc, ",
+    },
+    readyCheck: async () => {},
+  });
+  await withServer(multiApp, async (baseUrl) => {
+    for (const origin of [
+      "https://app.cbcjournal.cc",
+      "https://admin.cbcjournal.cc",
+    ]) {
+      const res = await fetch(`${baseUrl}/health`, {
+        headers: { Origin: origin },
+      });
+      assert.equal(res.headers.get("access-control-allow-origin"), origin);
+    }
+
+    const rejected = await fetch(`${baseUrl}/health`, {
+      headers: { Origin: "https://evil.example" },
+    });
+    assert.equal(rejected.headers.get("access-control-allow-origin"), null);
+  });
 });

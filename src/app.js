@@ -14,7 +14,7 @@ const { createPushRouter } = require("./routes/push");
 const { createEsvService } = require("./services/esvService");
 const { createPushService } = require("./services/pushService");
 const { apiLimiter, authLimiter } = require("./middleware/rateLimit");
-const { loadConfig } = require("./config");
+const { loadConfig, parseCorsOrigins } = require("./config");
 
 const PRIVATE_PATHS = ["/auth", "/bible", "/me", "/journals", "/push", "/reading-plan"];
 
@@ -53,10 +53,11 @@ function createApp(options = {}) {
 
   app.set("trust proxy", 1);
   app.use(helmet());
-  const corsOrigins = env.CORS_ORIGIN
-    ? env.CORS_ORIGIN.split(",").map((origin) => origin.trim())
-    : null;
-  // CORS remains permissive for the native-only deployment phase.
+  const corsOrigins =
+    env.CORS_ORIGIN !== undefined
+      ? parseCorsOrigins(env.CORS_ORIGIN)
+      : config.corsOrigins || null;
+  // CORS remains permissive when CORS_ORIGIN is unset (native-only phase).
   app.use(cors(corsOrigins ? { origin: corsOrigins, credentials: true } : undefined));
   app.use(noStoreForPrivateResponses);
   app.use(express.json({ limit: config.jsonBodyLimit || config.bodyLimit }));

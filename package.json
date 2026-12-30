@@ -10,7 +10,8 @@
     "seed:plan": "node scripts/seedReadingPlan.js",
     "db:indexes": "node scripts/ensureIndexes.js",
     "db:dedupe-versions": "node scripts/dedupeJournalVersions.js",
-    "push:vapid": "node scripts/generateVapidKeys.js"
+    "push:vapid": "node scripts/generateVapidKeys.js",
+    "check:env": "node scripts/checkEnvParity.js"
   },
   "keywords": [],
   "author": "",

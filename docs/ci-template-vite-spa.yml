@@ -1,0 +1,78 @@
+# Reusable GitHub Actions CI template for Cloudflare Pages Vite + React + TypeScript SPAs
+# Copy to `.github/workflows/ci.yml` in the new Admin Control Panel repo (e.g. cbc-journal-admin)
+# and adjust `VITE_API_BASE_URL` or required dist assets as needed.
+
+name: CI
+
+on:
+  push:
+    branches:
+      - dev
+      - main
+  pull_request:
+    branches:
+      - dev
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check for forbidden tracked files
+        run: |
+          set -euo pipefail
+          forbidden=$(git ls-files | grep -E '(^\.env($|\.)|firebase-service-account\.json$|\.(pem|key)$)' | grep -vE '^\.env\.example$' || true)
+          if [ -n "$forbidden" ]; then
+            echo "Forbidden sensitive files are tracked in git:"
+            echo "$forbidden"
+            exit 1
+          fi
+
+      - name: Enforce no Firebase Analytics (RA 10173 youth privacy)
+        run: |
+          set -euo pipefail
+          if [ -d src ] && grep -rnE 'firebase/analytics|getAnalytics' src/; then
+            echo "Firebase Analytics must not be imported in CBC Journal web apps."
+            exit 1
+          fi
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build production bundle
+        env:
+          VITE_API_BASE_URL: https://api.cbcjournal.cc
+        run: npm run build
+
+      - name: Verify Cloudflare Pages routing & headers files
+        run: |
+          set -euo pipefail
+          for file in dist/index.html dist/_headers dist/_redirects; do
+            if [ ! -s "$file" ]; then
+              echo "Missing or empty required build artifact: $file"
+              exit 1
+            fi
+          done
+
+      - name: Dependency audit (non-blocking report)
+        run: npm audit --omit=dev --audit-level=high || true

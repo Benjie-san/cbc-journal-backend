@@ -49,6 +49,17 @@ function parseShutdownTimeout(value) {
   return timeout;
 }
 
+function parseCorsOrigins(value) {
+  if (value === undefined || value === null) {
+    return null;
+  }
+  const origins = String(value)
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  return origins.length > 0 ? origins : null;
+}
+
 function loadConfig(env = process.env, { requireSecrets = false } = {}) {
   const mongodbUri = String(env.MONGODB_URI || "").trim();
   const jwtSecret = String(env.JWT_SECRET || "").trim();
@@ -76,6 +87,7 @@ function loadConfig(env = process.env, { requireSecrets = false } = {}) {
       String(env.VAPID_SUBJECT || "").trim() ||
       "mailto:dev.benjamin.perez@gmail.com",
     pushSchedulerEnabled: env.PUSH_SCHEDULER_ENABLED !== "false",
+    corsOrigins: parseCorsOrigins(env.CORS_ORIGIN),
     port: parsePort(env.PORT),
     jsonBodyLimit,
     bodyLimit: jsonBodyLimit,
@@ -91,5 +103,6 @@ module.exports = {
   DEFAULT_SHUTDOWN_TIMEOUT_MS,
   loadConfig,
   parseByteLimit,
+  parseCorsOrigins,
   parsePort,
 };
