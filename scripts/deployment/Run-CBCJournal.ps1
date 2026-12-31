@@ -2,6 +2,8 @@ $ErrorActionPreference = "Stop"
 
 $baseDirectory = "C:\ProgramData\CBCJournal"
 $releaseRoot = Join-Path $baseDirectory "releases"
+$slotsDirectory = Join-Path $baseDirectory "slots"
+$activeSlotFile = Join-Path $baseDirectory "active-slot.txt"
 $pointerFile = Join-Path $baseDirectory "current-release.txt"
 $environmentFile = Join-Path $baseDirectory "config\backend.env"
 $serviceAccountFile = Join-Path $baseDirectory "config\firebase-service-account.json"
@@ -30,12 +32,29 @@ function Write-BackendLogLine {
     }
 }
 
-function Get-CurrentReleasePath {
-    if (-not (Test-Path -LiteralPath $pointerFile -PathType Leaf)) {
-        throw "No deployed release is selected. Run cbcjournal-deploy from an elevated terminal."
+function Get-CurrentReleaseSelection {
+    $slotName = $null
+    $releaseName = $null
+
+    if (Test-Path -LiteralPath $activeSlotFile -PathType Leaf) {
+        $candidateSlot = (Get-Content -LiteralPath $activeSlotFile -Raw).Trim().ToLowerInvariant()
+        if ($candidateSlot -ne "blue" -and $candidateSlot -ne "green") {
+            throw "The active slot file contains an invalid slot name."
+        }
+        $slotPointerFile = Join-Path $slotsDirectory ("{0}-release.txt" -f $candidateSlot)
+        if (Test-Path -LiteralPath $slotPointerFile -PathType Leaf) {
+            $releaseName = (Get-Content -LiteralPath $slotPointerFile -Raw).Trim()
+            $slotName = $candidateSlot
+        }
     }
 
-    $releaseName = (Get-Content -LiteralPath $pointerFile -Raw).Trim()
+    if (-not $releaseName) {
+        if (-not (Test-Path -LiteralPath $pointerFile -PathType Leaf)) {
+            throw "No deployed release is selected. Run cbcjournal-deploy -Backend from an elevated terminal."
+        }
+        $releaseName = (Get-Content -LiteralPath $pointerFile -Raw).Trim()
+    }
+
     if ($releaseName -notmatch '^[0-9]{8}-[0-9]{6}-[0-9a-f]{7,40}$') {
         throw "The deployment pointer contains an invalid release name."
     }
@@ -49,7 +68,11 @@ function Get-CurrentReleasePath {
         throw "The selected release is incomplete: $releaseName"
     }
 
-    return $releasePath
+    return [PSCustomObject]@{
+        Slot = $slotName
+        Path = $releasePath
+        Name = (Split-Path $releasePath -Leaf)
+    }
 }
 
 foreach ($requiredFile in @($nodeExe, $environmentFile, $serviceAccountFile)) {
@@ -66,12 +89,14 @@ $env:FIREBASE_SERVICE_ACCOUNT_PATH = $serviceAccountFile
 Remove-Item Env:FORCE_COLOR -ErrorAction SilentlyContinue
 
 while ($true) {
-    $releasePath = Get-CurrentReleasePath
+    $selection = Get-CurrentReleaseSelection
+    $releasePath = $selection.Path
     $entryPoint = Join-Path $releasePath "src\index.js"
     Set-Location -LiteralPath $releasePath
 
-    "[{0}] Starting journal backend release {1}" -f `
-        (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), (Split-Path $releasePath -Leaf) |
+    $slotLabel = if ($selection.Slot) { "[slot=$($selection.Slot)] " } else { "" }
+    "[{0}] Starting journal backend {1}release {2}" -f `
+        (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $slotLabel, $selection.Name |
         Out-File -LiteralPath (Get-BackendLogFile) -Append -Encoding utf8
 
     # ErrorActionPreference=Stop is retained for setup checks, but native Node
